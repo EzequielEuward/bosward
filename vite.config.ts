@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import netlify from '@netlify/vite-plugin-tanstack-start'
 import viteReact from '@vitejs/plugin-react'
 import viteTsConfigPaths from 'vite-tsconfig-paths'
 import { fileURLToPath, URL } from 'node:url'
@@ -25,6 +26,7 @@ const config = defineConfig(({ mode }) => {
         projects: ['./tsconfig.json'],
       }),
       tanstackStart(),
+      netlify(),
       viteReact(),
     ],
   }
