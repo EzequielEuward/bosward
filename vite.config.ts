@@ -25,7 +25,11 @@ const config = defineConfig(({ mode }) => {
       viteTsConfigPaths({
         projects: ['./tsconfig.json'],
       }),
-      tanstackStart(),
+      tanstackStart({
+        spa: {
+          enabled: true,
+        },
+      }),
       netlify(),
       viteReact(),
     ],
