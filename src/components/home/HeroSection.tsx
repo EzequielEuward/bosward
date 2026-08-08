@@ -1,192 +1,245 @@
-import { Link } from '@tanstack/react-router'
-import { motion } from "framer-motion"
-import { ArrowRight } from "lucide-react"
-import {
-    Box,
-    Typography,
-    Button,
-    Container,
-    Stack,
-} from '@mui/material'
+import { Link } from '@tanstack/react-router';
+import { motion } from 'framer-motion';
+import { ArrowRight, Sparkles } from 'lucide-react';
+import { Box, Typography, Button, Container, Stack, Chip } from '@mui/material';
+import { useSiteAssets } from '@/contexts/SiteAssetsContext';
 
 export function HeroSection() {
+  const { getAssetUrl, getAssetTitle, getAssetSubtitle } = useSiteAssets();
 
-    return (
+  const heroBg = getAssetUrl('hero_main', '/hero-perfume.jpg');
+  const heroTitle = getAssetTitle('hero_main', 'Descubre Tu Esencia Única');
+  const heroSubtitle = getAssetSubtitle(
+    'hero_main',
+    'Fragancias originales y réplicas premium seleccionadas con la más alta exigencia. Cada perfume cuenta una historia.'
+  );
+
+  return (
+    <Box
+      component="section"
+      sx={{
+        position: 'relative',
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        overflow: 'hidden',
+        bgcolor: '#09090b',
+        pt: { xs: 8, md: 0 },
+      }}
+    >
+      {/* Background Image Layer with Gradient */}
+      <Box sx={{ position: 'absolute', inset: 0, zIndex: 1 }}>
         <Box
-            component="section"
-            sx={{
-                position: 'relative',
-                minHeight: '100vh',
-                display: 'flex',
-                alignItems: 'center',
-                overflow: 'hidden',
-                bgcolor: 'black'
-            }}
-        >
-            <Box sx={{ position: 'absolute', inset: 0 }}>
-                <Box
-                    component="img"
-                    src="/hero-perfume.jpg"
-                    alt="Perfume de lujo WARD"
-                    sx={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                    }}
-                />
-                <Box
-                    sx={{
-                        position: 'absolute',
-                        inset: 0,
-                        bg: 'rgba(0, 0, 0, 0.6)',
-                        background: 'linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,0.7))'
-                    }}
-                />
-            </Box>
+          component="img"
+          src={heroBg}
+          alt="Alta Perfumería BOSWARD"
+          sx={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            objectPosition: 'center',
+            filter: 'brightness(0.7) contrast(1.1)',
+            transition: 'opacity 0.6s ease-in-out',
+          }}
+        />
+        <Box
+          sx={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'radial-gradient(circle at 30% 30%, rgba(9, 9, 11, 0.4) 0%, rgba(9, 9, 11, 0.85) 100%)',
+          }}
+        />
+      </Box>
 
-            <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 10 }}>
-                <Box sx={{ maxWidth: '700px' }}>
+      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 10 }}>
+        <Box sx={{ maxWidth: '720px' }}>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+          >
+            <Chip
+              icon={<Sparkles size={14} style={{ color: '#D4AF37' }} />}
+              label="ALTA PERFUMERÍA & RÉPLICAS PREMIUM"
+              sx={{
+                bgcolor: 'rgba(212, 175, 55, 0.15)',
+                color: '#F3E5AB',
+                border: '1px solid rgba(212, 175, 55, 0.3)',
+                backdropFilter: 'blur(8px)',
+                fontWeight: 600,
+                letterSpacing: '0.15em',
+                fontSize: '0.75rem',
+                mb: 3,
+                px: 1,
+                borderRadius: 0,
+              }}
+            />
+          </motion.div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, ease: "easeOut" }}
-                    >
-                        <Typography
-                            variant="overline"
-                            sx={{
-                                color: 'var(--color-gold)',
-                                letterSpacing: '0.3em',
-                                display: 'block',
-                                mb: 2
-                            }}
-                        >
-                            Perfumeria de Lujo
-                        </Typography>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-                    >
-                        <Typography
-                            variant="h1"
-                            sx={{
-                                fontFamily: 'var(--font-serif)',
-                                fontSize: { xs: '3rem', md: '5rem', lg: '6rem' },
-                                fontWeight: 'bold',
-                                color: 'white',
-                                lineHeight: 1.1,
-                                mb: 3
-                            }}
-                        >
-                            Descubre Tu<br />
-                            <Box component="span" sx={{ color: 'var(--color-gold)' }}>Esencia</Box> Unica
-                        </Typography>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-                    >
-                        <Typography
-                            variant="body1"
-                            sx={{
-                                color: 'rgba(255,255,255,0.7)',
-                                fontSize: '1.2rem',
-                                maxWidth: '500px',
-                                mb: 5,
-                                lineHeight: 1.6
-                            }}
-                        >
-                            Fragancias originales y replicas premium seleccionadas con la mas alta exigencia.
-                            Cada perfume cuenta una historia.
-                        </Typography>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.6, ease: "easeOut" }}
-                    >
-                        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                            <Link
-                                to="/catalogo"
-                                search={{ type: 'original' }}
-                                style={{ textDecoration: 'none' }}
-                            >
-                                <Button
-                                    component="div"
-                                    variant="contained"
-                                    endIcon={<ArrowRight size={18} />}
-                                    sx={{
-                                        bgcolor: 'var(--color-gold)',
-                                        color: 'black',
-                                        px: 4,
-                                        py: 1.5,
-                                        borderRadius: 0,
-                                        '&:hover': { bgcolor: 'var(--color-gold-dark)' }
-                                    }}
-                                >
-                                    Originales
-                                </Button>
-                            </Link>
-                            <Link
-                                to="/catalogo"
-                                search={{ type: 'replica' }}
-                                style={{ textDecoration: 'none' }}
-                            >
-                                <Button
-                                    component="div"
-                                    variant="outlined"
-                                    sx={{
-                                        borderColor: 'rgba(255,255,255,0.3)',
-                                        color: 'white',
-                                        px: 4,
-                                        py: 1.5,
-                                        borderRadius: 0,
-                                        '&:hover': {
-                                            borderColor: 'white',
-                                            bgcolor: 'rgba(255,255,255,0.1)'
-                                        }
-                                    }}
-                                >
-                                    Replicas Premium
-                                </Button>
-                            </Link>
-                        </Stack>
-                    </motion.div>
-                </Box>
-            </Container>
-
-            <Box
-                component={motion.div}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1.2 }}
-                sx={{
-                    position: 'absolute',
-                    bottom: 32,
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 2
-                }}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
+          >
+            <Typography
+              variant="h1"
+              sx={{
+                fontFamily: '"Playfair Display", Georgia, serif',
+                fontSize: { xs: '2.75rem', sm: '4rem', md: '5.25rem' },
+                fontWeight: 700,
+                color: 'white',
+                lineHeight: 1.1,
+                mb: 3,
+                letterSpacing: '-0.02em',
+                textShadow: '0 4px 24px rgba(0, 0, 0, 0.5)',
+              }}
             >
-                <Typography sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '10px', letterSpacing: '0.3em', textTransform: 'uppercase' }}>
-                    Explorar
-                </Typography>
-                <Box
-                    component={motion.div}
-                    animate={{ y: [0, 8, 0] }}
-                    transition={{ repeat: Infinity, duration: 2 }}
-                    sx={{ width: '1px', height: '32px', bgcolor: 'rgba(255,255,255,0.3)' }}
-                />
-            </Box>
+              {heroTitle.includes('Esencia') ? (
+                <>
+                  {heroTitle.split('Esencia')[0]}
+                  <Box
+                    component="span"
+                    className="gold-gradient-text"
+                    sx={{ fontStyle: 'italic', pr: 1 }}
+                  >
+                    Esencia
+                  </Box>
+                  {heroTitle.split('Esencia')[1]}
+                </>
+              ) : (
+                heroTitle
+              )}
+            </Typography>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4, ease: 'easeOut' }}
+          >
+            <Typography
+              variant="body1"
+              sx={{
+                color: 'rgba(255, 255, 255, 0.85)',
+                fontSize: { xs: '1.05rem', md: '1.25rem' },
+                maxWidth: '560px',
+                mb: 5,
+                lineHeight: 1.6,
+                fontWeight: 400,
+              }}
+            >
+              {heroSubtitle}
+            </Typography>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.6, ease: 'easeOut' }}
+          >
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2.5}>
+              <Link
+                to="/catalogo"
+                search={{ type: 'original' }}
+                style={{ textDecoration: 'none' }}
+              >
+                <Button
+                  component="div"
+                  variant="contained"
+                  endIcon={<ArrowRight size={18} />}
+                  sx={{
+                    bgcolor: '#D4AF37',
+                    color: '#000000',
+                    px: 4,
+                    py: 1.75,
+                    fontSize: '1rem',
+                    fontWeight: 700,
+                    borderRadius: 0,
+                    boxShadow: '0 0 24px rgba(212, 175, 55, 0.4)',
+                    '&:hover': {
+                      bgcolor: '#F3E5AB',
+                      boxShadow: '0 0 32px rgba(212, 175, 55, 0.6)',
+                    },
+                  }}
+                >
+                  Explorar Originales
+                </Button>
+              </Link>
+
+              <Link
+                to="/catalogo"
+                search={{ type: 'replica' }}
+                style={{ textDecoration: 'none' }}
+              >
+                <Button
+                  component="div"
+                  variant="outlined"
+                  sx={{
+                    borderColor: 'rgba(255,255,255,0.3)',
+                    color: 'white',
+                    px: 4,
+                    py: 1.75,
+                    fontSize: '1rem',
+                    fontWeight: 600,
+                    borderRadius: 0,
+                    backdropFilter: 'blur(8px)',
+                    bgcolor: 'rgba(255, 255, 255, 0.05)',
+                    '&:hover': {
+                      borderColor: '#ffffff',
+                      bgcolor: 'rgba(255, 255, 255, 0.15)',
+                    },
+                  }}
+                >
+                  Réplicas Premium
+                </Button>
+              </Link>
+            </Stack>
+          </motion.div>
         </Box>
-    )
+      </Container>
+
+      {/* Scroll indicator */}
+      <Box
+        component={motion.div}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.2 }}
+        sx={{
+          position: 'absolute',
+          bottom: 32,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 1.5,
+          zIndex: 10,
+        }}
+      >
+        <Typography
+          sx={{
+            color: 'rgba(255,255,255,0.5)',
+            fontSize: '11px',
+            letterSpacing: '0.25em',
+            textTransform: 'uppercase',
+            fontWeight: 600,
+          }}
+        >
+          Desplazar
+        </Typography>
+        <Box
+          component={motion.div}
+          animate={{ y: [0, 8, 0] }}
+          transition={{ repeat: Infinity, duration: 2 }}
+          sx={{
+            width: '2px',
+            height: '28px',
+            borderRadius: 0,
+            background: 'linear-gradient(to bottom, #D4AF37, transparent)',
+          }}
+        />
+      </Box>
+    </Box>
+  );
 }

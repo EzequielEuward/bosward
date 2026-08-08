@@ -1,153 +1,179 @@
 import { createTheme, type PaletteColor, type PaletteColorOptions } from '@mui/material/styles';
+import { designTokens } from './tokens';
 
 declare module '@mui/material/styles' {
-    interface Palette {
-        gold: PaletteColor;
-    }
-    interface PaletteOptions {
-        gold?: PaletteColorOptions;
-    }
+  interface Palette {
+    gold: PaletteColor;
+  }
+  interface PaletteOptions {
+    gold?: PaletteColorOptions;
+  }
 }
 
 const theme = createTheme({
-    palette: {
-        primary: {
-            main: '#0a0a0a',
-            light: '#1f2937',
-            dark: '#000000',
-            contrastText: '#ffffff',
-        },
-        secondary: {
-            main: '#f4f4f5',
-            light: '#ffffff',
-            dark: '#e4e4e7',
-            contrastText: '#18181b',
-        },
-        gold: {
-            main: '#D4AF37',
-            light: '#FFE57F',
-            dark: '#B4941F',
-            contrastText: '#000000',
-        },
-        error: {
-            main: '#ef4444',
-            contrastText: '#ffffff',
-        },
-        background: {
-            default: '#f8f9fa',
-            paper: '#ffffff',
-        },
-        text: {
-            primary: '#111827',
-            secondary: '#6b7280',
-        },
-        divider: '#e5e7eb',
+  palette: {
+    mode: 'light',
+    primary: {
+      main: designTokens.colors.brand.black,
+      light: designTokens.colors.neutral[800],
+      dark: designTokens.colors.brand.obsidian,
+      contrastText: '#ffffff',
     },
-    typography: {
-        fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
-        h1: { fontFamily: '"Playfair Display", serif', fontWeight: 600 },
-        h2: { fontFamily: '"Playfair Display", serif', fontWeight: 600 },
-        h3: { fontFamily: '"Playfair Display", serif', fontWeight: 600 },
-        h4: { fontFamily: '"Inter", sans-serif', fontWeight: 700, letterSpacing: '-0.02em' },
-        h5: { fontFamily: '"Inter", sans-serif', fontWeight: 600, letterSpacing: '-0.01em' },
-        h6: { fontFamily: '"Inter", sans-serif', fontWeight: 600, letterSpacing: '-0.01em' },
-        subtitle1: { fontFamily: '"Inter", sans-serif', fontWeight: 500 },
-        body1: { fontFamily: '"Inter", sans-serif', color: '#374151' },
-        body2: { fontFamily: '"Inter", sans-serif', color: '#4b5563' },
-        button: { fontFamily: '"Inter", sans-serif', textTransform: 'none', fontWeight: 500 },
+    secondary: {
+      main: designTokens.colors.neutral[100],
+      light: '#ffffff',
+      dark: designTokens.colors.neutral[200],
+      contrastText: designTokens.colors.neutral[900],
     },
-    shape: {
-        borderRadius: 4,
+    gold: {
+      main: designTokens.colors.brand.gold,
+      light: designTokens.colors.brand.goldLight,
+      dark: designTokens.colors.brand.goldDark,
+      contrastText: '#000000',
     },
-    components: {
-        MuiButton: {
-            styleOverrides: {
-                root: {
-                    borderRadius: 4,
-                    boxShadow: 'none',
-                    '&:hover': {
-                        boxShadow: 'none',
-                    },
-                    padding: '8px 16px',
-                },
-                contained: {
-                    border: '1px solid transparent',
-                },
-                outlined: {
-                    borderColor: '#e5e7eb',
-                    color: '#374151',
-                    '&:hover': {
-                        backgroundColor: '#f9fafb',
-                    },
-                },
-            },
-        },
-        MuiCard: {
-            styleOverrides: {
-                root: {
-                    borderRadius: 4,
-                    border: '1px solid #e5e7eb',
-                    boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-                },
-            },
-        },
-        MuiPaper: {
-            styleOverrides: {
-                root: {
-                    backgroundImage: 'none',
-                },
-                elevation1: { boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' },
-                elevation2: { boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)' },
-            },
-        },
-        MuiOutlinedInput: {
-            styleOverrides: {
-                root: {
-                    borderRadius: 4,
-                },
-            },
-        },
-        MuiTableHead: {
-            styleOverrides: {
-                root: {
-                    '& th': {
-                        backgroundColor: '#f9fafb',
-                        color: '#6b7280',
-                        fontWeight: 500,
-                        fontSize: '0.75rem',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                        borderBottom: '1px solid #e5e7eb',
-                    },
-                },
-            },
-        },
-        MuiTableCell: {
-            styleOverrides: {
-                root: {
-                    borderBottom: '1px solid #f3f4f6',
-                    padding: '16px 24px',
-                },
-            },
-        },
-        MuiAvatar: {
-            styleOverrides: {
-                root: {
-                    fontWeight: 600,
-                    fontSize: '0.875rem',
-                },
-            },
-        },
-        MuiChip: {
-            styleOverrides: {
-                root: {
-                    borderRadius: 4,
-                    fontWeight: 500,
-                    height: 24,
-                },
-            },
-        },
+    error: {
+      main: designTokens.colors.semantic.error,
+      contrastText: '#ffffff',
     },
+    success: {
+      main: designTokens.colors.semantic.success,
+      contrastText: '#ffffff',
+    },
+    warning: {
+      main: designTokens.colors.semantic.warning,
+      contrastText: '#ffffff',
+    },
+    info: {
+      main: designTokens.colors.semantic.info,
+      contrastText: '#ffffff',
+    },
+    background: {
+      default: '#fbfbfb',
+      paper: '#ffffff',
+    },
+    text: {
+      primary: designTokens.colors.neutral[900],
+      secondary: designTokens.colors.neutral[600],
+    },
+    divider: designTokens.colors.neutral[200],
+  },
+  typography: {
+    fontFamily: designTokens.typography.fontSans,
+    h1: { fontFamily: designTokens.typography.fontSerif, fontWeight: 700, letterSpacing: '-0.02em' },
+    h2: { fontFamily: designTokens.typography.fontSerif, fontWeight: 700, letterSpacing: '-0.01em' },
+    h3: { fontFamily: designTokens.typography.fontSerif, fontWeight: 600 },
+    h4: { fontFamily: designTokens.typography.fontSans, fontWeight: 700, letterSpacing: '-0.02em' },
+    h5: { fontFamily: designTokens.typography.fontSans, fontWeight: 600, letterSpacing: '-0.01em' },
+    h6: { fontFamily: designTokens.typography.fontSans, fontWeight: 600 },
+    subtitle1: { fontFamily: designTokens.typography.fontSans, fontWeight: 500 },
+    body1: { fontFamily: designTokens.typography.fontSans, color: designTokens.colors.neutral[700] },
+    body2: { fontFamily: designTokens.typography.fontSans, color: designTokens.colors.neutral[600] },
+    button: { fontFamily: designTokens.typography.fontSans, textTransform: 'none', fontWeight: 600 },
+  },
+  shape: {
+    borderRadius: 0,
+  },
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 0,
+          boxShadow: 'none',
+          padding: '10px 20px',
+          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+          '&:hover': {
+            boxShadow: designTokens.shadows.cardHover,
+            transform: 'translateY(-1px)',
+          },
+          '&:active': {
+            transform: 'translateY(0)',
+          },
+        },
+        containedPrimary: {
+          backgroundColor: designTokens.colors.brand.black,
+          color: '#ffffff',
+          '&:hover': {
+            backgroundColor: designTokens.colors.brand.obsidian,
+          },
+        },
+        outlined: {
+          borderColor: designTokens.colors.neutral[300],
+          color: designTokens.colors.neutral[800],
+          '&:hover': {
+            backgroundColor: designTokens.colors.neutral[100],
+            borderColor: designTokens.colors.neutral[400],
+          },
+        },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: 0,
+          border: designTokens.borders.subtleLight,
+          boxShadow: designTokens.shadows.card,
+          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+        },
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          borderRadius: 0,
+          backgroundImage: 'none',
+        },
+        elevation1: { boxShadow: designTokens.shadows.card },
+        elevation2: { boxShadow: designTokens.shadows.cardHover },
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          borderRadius: 0,
+          transition: 'all 0.2s ease',
+          '&:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: designTokens.colors.neutral[400],
+          },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            borderColor: designTokens.colors.brand.gold,
+            borderWidth: '2px',
+          },
+        },
+      },
+    },
+    MuiTableHead: {
+      styleOverrides: {
+        root: {
+          '& th': {
+            backgroundColor: designTokens.colors.neutral[100],
+            color: designTokens.colors.neutral[600],
+            fontWeight: 600,
+            fontSize: '0.75rem',
+            textTransform: 'uppercase',
+            letterSpacing: '0.08em',
+            borderBottom: `1px solid ${designTokens.colors.neutral[200]}`,
+          },
+        },
+      },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: {
+          borderBottom: `1px solid ${designTokens.colors.neutral[100]}`,
+          padding: '16px 20px',
+        },
+      },
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          borderRadius: 0,
+          fontWeight: 600,
+          fontSize: '0.75rem',
+        },
+      },
+    },
+  },
 });
 
 export default theme;

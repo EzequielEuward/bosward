@@ -5,6 +5,8 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import Navbar from '@/layout/Home/Navbar'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { CartProvider } from '@/contexts/CartContext'
+import { WishlistProvider } from '@/contexts/WishlistContext'
+import { SiteAssetsProvider } from '@/contexts/SiteAssetsContext'
 import CartDrawer from '@/components/cart/CartDrawer'
 import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
@@ -15,7 +17,7 @@ import { queryClient } from '@/lib/queryClient'
 import appCss from '../styles.css?url'
 
 const WA_NUMBER = '5493543563758'
-const WA_MESSAGE = encodeURIComponent('Hola! Me comunico desde la tienda WARD Perfumes.')
+const WA_MESSAGE = encodeURIComponent('Hola! Me comunico desde la tienda BOSWARD Perfumes.')
 
 function WhatsAppFAB() {
   return (
@@ -65,9 +67,12 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'WARD Perfumes' },
+      { title: 'BOSWARD Perfumes' },
     ],
-    links: [{ rel: 'stylesheet', href: appCss }],
+    links: [
+      { rel: 'icon', href: '/ward-logo.png', type: 'image/png' },
+      { rel: 'stylesheet', href: appCss },
+    ],
   }),
   shellComponent: RootDocument,
 })
@@ -86,15 +91,19 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider theme={theme}>
             <CssBaseline />
-            <AuthProvider>
-              <CartProvider>
-                {!hideHeaderAndCart ? <Navbar /> : null}
-                {!hideHeaderAndCart ? <CartDrawer /> : null}
-                {children}
-                {!hideHeaderAndCart ? <WhatsAppFAB /> : null}
-                <Scripts />
-              </CartProvider>
-            </AuthProvider>
+            <SiteAssetsProvider>
+              <AuthProvider>
+                <CartProvider>
+                  <WishlistProvider>
+                    {!hideHeaderAndCart ? <Navbar /> : null}
+                    {!hideHeaderAndCart ? <CartDrawer /> : null}
+                    {children}
+                    {!hideHeaderAndCart ? <WhatsAppFAB /> : null}
+                    <Scripts />
+                  </WishlistProvider>
+                </CartProvider>
+              </AuthProvider>
+            </SiteAssetsProvider>
           </ThemeProvider>
         </QueryClientProvider>
       </body>

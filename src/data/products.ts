@@ -1,5 +1,6 @@
 export interface Product {
     id: string;
+    slug?: string;
     name: string;
     brand: string;
     type: "original" | "replica";
@@ -20,9 +21,11 @@ export interface Product {
     rating: number;
     reviewCount: number;
     image: string;
+    secondaryImage?: string;
     images: string[];
     bestseller: boolean;
     new: boolean;
+    aromas?: string[];
 }
 
 export const families = ["Cítrico", "Floral", "Amaderado", "Oriental", "Fresco", "Especiado"] as const;

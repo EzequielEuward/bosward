@@ -59,7 +59,7 @@ function PrivacyPage() {
         </Box>
 
         <Section title="1. Información que recopilamos">
-          Al realizar una compra o registrarte en WARD Perfumes, podemos recopilar datos personales como nombre, dirección de correo electrónico, dirección de envío y datos de contacto. Esta información es necesaria para procesar tus pedidos y brindarte soporte.
+          Al realizar una compra o registrarte en BOSWARD Perfumes, podemos recopilar datos personales como nombre, dirección de correo electrónico, dirección de envío y datos de contacto. Esta información es necesaria para procesar tus pedidos y brindarte soporte.
         </Section>
 
         <Section title="2. Uso de la información">

@@ -1,8 +1,12 @@
 import { Link, useRouterState, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
-import { Menu, X, ShoppingBag, LayoutDashboard, LogIn, LogOut, Search } from 'lucide-react'
+import { useState, useMemo } from 'react'
+import { Menu as MenuIcon, X, ShoppingBag, LayoutDashboard, LogIn, LogOut, Search, User as UserIcon, Package, Heart, ChevronDown } from 'lucide-react'
 import { useCart } from '@/contexts/CartContext'
 import { useAuth } from '@/contexts/AuthContext'
+import { useWishlist } from '@/contexts/WishlistContext'
+import { useSiteAssets } from '@/contexts/SiteAssetsContext'
+import { useCategories } from '@/hooks/useCategories'
+import { TopAnnouncementBar } from '@/components/common/TopAnnouncementBar'
 import {
   AppBar,
   Box,
@@ -14,76 +18,92 @@ import {
   Stack,
   Button,
   Avatar,
-  Tooltip,
   IconButton,
   Typography,
   Divider,
   InputBase,
+  Menu,
+  MenuItem,
+  Paper,
+  ListItemIcon,
+  ListItemText,
 } from '@mui/material'
-import logo from '@/assets/ward-logo.png'
-
-const MOBILE_NAV_LINKS = [
-  { label: 'Todos los productos', to: '/catalogo' as const, search: undefined },
-  { label: 'Originales', to: '/catalogo' as const, search: { type: 'original' as const } },
-  { label: 'Réplicas', to: '/catalogo' as const, search: { type: 'replica' as const } },
-  { label: 'Hombre', to: '/catalogo' as const, search: { category: 'hombre' as const } },
-  { label: 'Mujer', to: '/catalogo' as const, search: { category: 'mujer' as const } },
-  { label: 'Unisex', to: '/catalogo' as const, search: { category: 'unisex' as const } },
-] as const
-
-const DESKTOP_NAV_LINKS = [
-  { label: 'Originales', to: '/catalogo' as const, search: { type: 'original' as const } },
-  { label: 'Réplicas', to: '/catalogo' as const, search: { type: 'replica' as const } },
-  { label: 'Hombre', to: '/catalogo' as const, search: { categoryy: 'hombre' as const } },
-  { label: 'Mujer', to: '/catalogo' as const, search: { category: 'mujer' as const } },
-  { label: 'Unisex', to: '/catalogo' as const, search: { category: 'unisex' as const } },
-  {
-    label: 'Todos los productos',
-    to: '/catalogo' as const,
-    search: undefined,
-    dropdownGroups: [
-      {
-        title: 'Tipo',
-        links: [
-          { label: 'Originales', to: '/catalogo' as const, search: { type: 'original' as const } },
-          { label: 'Réplicas', to: '/catalogo' as const, search: { type: 'replica' as const } },
-        ]
-      },
-      {
-        title: 'Género',
-        links: [
-          { label: 'Hombre', to: '/catalogo' as const, search: { category: 'hombre' as const } },
-          { label: 'Mujer', to: '/catalogo' as const, search: { category: 'mujer' as const } },
-          { label: 'Unisex', to: '/catalogo' as const, search: { category: 'unisex' as const } },
-        ]
-      },
-      {
-        title: 'Familias Olfativas',
-        links: [
-          { label: 'Cítricos', to: '/catalogo' as const, search: { family: 'Cítrico' } },
-          { label: 'Florales', to: '/catalogo' as const, search: { family: 'Floral' } },
-          { label: 'Amaderados', to: '/catalogo' as const, search: { family: 'Amaderado' } },
-          { label: 'Orientales', to: '/catalogo' as const, search: { family: 'Oriental' } },
-          { label: 'Frescos', to: '/catalogo' as const, search: { family: 'Fresco' } },
-          { label: 'Especiados', to: '/catalogo' as const, search: { family: 'Especiado' } },
-        ]
-      }
-    ]
-  },
-] as const
+import defaultLogo from '@/assets/ward-logo.png'
 
 export default function Navbar() {
   const [isMobileOpen, setIsMobileOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+  const [hoveredMenuLabel, setHoveredMenuLabel] = useState<string | null>(null)
+  const isMenuOpen = Boolean(anchorEl)
+
   const { setIsOpen: setIsCartOpen, itemCount } = useCart()
+  const { wishlist } = useWishlist()
   const { user, isAuthenticated, isAdmin, logout } = useAuth()
+  const { assets, getAssetUrl } = useSiteAssets()
+  const { data: dbCategories } = useCategories()
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
   const navigate = useNavigate()
 
+  const navLogo = getAssetUrl('logo_main', defaultLogo)
+
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
+
+  const navLinks = useMemo(() => {
+    interface NavItem {
+      label: string
+      to: string
+      search?: Record<string, string>
+    }
+
+    const rawSavedMenu = assets['header_menu_json']?.titleText || (typeof window !== 'undefined' ? localStorage.getItem('header_menu_json_local') : null)
+    if (rawSavedMenu) {
+      try {
+        const customItems = JSON.parse(rawSavedMenu) as any[]
+        if (Array.isArray(customItems) && customItems.length > 0) {
+          return customItems.map((item) => {
+            let toUrl = item.to
+            if (item.search?.brand) {
+              toUrl = `/${item.search.brand.toLowerCase()}`
+            } else if (item.search?.category) {
+              toUrl = `/catalogo/${item.search.category.toLowerCase()}`
+            }
+            return {
+              ...item,
+              to: toUrl,
+            }
+          })
+        }
+      } catch (err) {
+        console.warn('Invalid header_menu_json asset, falling back to dynamic categories:', err)
+      }
+    }
+
+    const activeCats = (dbCategories || []).filter((c) => c.isActive)
+    if (activeCats.length === 0) {
+      return [
+        { label: 'Bosward', to: '/bosward' },
+        { label: 'Masculinos', to: '/catalogo/hombre' },
+        { label: 'Femeninos', to: '/catalogo/mujer' },
+        { label: 'Unisex', to: '/catalogo/unisex' },
+        { label: 'Todos los productos', to: '/catalogo' },
+      ]
+    }
+
+    const items: (NavItem & { subItems?: any[] })[] = activeCats.map((cat) => {
+      const slug = cat.slug?.toLowerCase() || ''
+      if (slug === 'bosward') {
+        return { label: cat.name, to: '/bosward' }
+      }
+      return { label: cat.name, to: `/catalogo/${slug}` }
+    })
+
+    items.push({ label: 'Todos los productos', to: '/catalogo' })
+    return items
+  }, [assets, dbCategories])
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -94,35 +114,17 @@ export default function Navbar() {
     setIsMobileSearchOpen(false)
   }
 
+  const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget)
+  }
+
+  const handleCloseUserMenu = () => {
+    setAnchorEl(null)
+  }
+
   return (
     <>
-      <Box
-        sx={{
-          bgcolor: '#0a0a0a',
-          py: 0.875,
-          textAlign: 'center',
-          px: 2,
-        }}
-      >
-        <Typography
-          sx={{
-            color: 'white',
-            fontSize: '0.6875rem',
-            fontFamily: 'var(--font-sans)',
-            letterSpacing: '0.06em',
-            textTransform: 'uppercase',
-          }}
-        >
-          <Box component="span" sx={{ fontWeight: 700 }}>
-            Envío gratis
-          </Box>{' '}
-          en compras superiores a $100 &nbsp;·&nbsp;{' '}
-          <Box component="span" sx={{ color: 'var(--color-gold)', fontWeight: 600 }}>
-            Réplicas premium
-          </Box>{' '}
-          con los mismos perfiles olfativos
-        </Typography>
-      </Box>
+      <TopAnnouncementBar />
 
       <AppBar
         position="sticky"
@@ -146,8 +148,8 @@ export default function Navbar() {
             <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
               <Box
                 component="img"
-                src={logo}
-                alt="WARD Perfumes"
+                src={navLogo}
+                alt="Bosward"
                 sx={{
                   height: { xs: 34, md: 42 },
                   width: 'auto',
@@ -201,6 +203,29 @@ export default function Navbar() {
 
             <Stack direction="row" alignItems="center" spacing={{ xs: 0.5, md: 1 }}>
               <IconButton
+                component={Link}
+                to="/wishlist"
+                sx={{ color: 'text.primary' }}
+                aria-label="Ver lista de deseos"
+              >
+                <Badge
+                  badgeContent={wishlist.length}
+                  sx={{
+                    '& .MuiBadge-badge': {
+                      bgcolor: '#ef4444',
+                      color: 'white',
+                      fontSize: '10px',
+                      fontWeight: 700,
+                      minWidth: 17,
+                      height: 17,
+                    },
+                  }}
+                >
+                  <Heart size={20} />
+                </Badge>
+              </IconButton>
+
+              <IconButton
                 onClick={() => setIsCartOpen(true)}
                 sx={{ color: 'text.primary' }}
                 aria-label="Abrir carrito"
@@ -225,43 +250,121 @@ export default function Navbar() {
               {!isMobile && (
                 <>
                   {isAuthenticated ? (
-                    <Stack direction="row" alignItems="center" spacing={0.75}>
-                      {isAdmin && (
-                        <Link to="/dashboard" style={{ textDecoration: 'none' }}>
-                          <Button
-                            size="small"
-                            startIcon={<LayoutDashboard size={14} />}
+                    <>
+                      <Button
+                        onClick={handleOpenUserMenu}
+                        startIcon={
+                          <Avatar
                             sx={{
-                              textTransform: 'none',
-                              fontFamily: 'var(--font-sans)',
-                              fontSize: '0.8125rem',
-                              fontWeight: 500,
-                              color: 'text.primary',
+                              width: 28,
+                              height: 28,
+                              fontSize: 11,
+                              fontWeight: 700,
+                              bgcolor: '#000000',
+                              color: '#ffffff',
                               borderRadius: 0,
-                              px: 1.5,
-                              '&:hover': { color: 'var(--color-gold)', bgcolor: 'transparent' },
                             }}
                           >
-                            Backoffice
-                          </Button>
-                        </Link>
-                      )}
-                      <Tooltip title={`${user?.name} · Cerrar sesión`}>
-                        <Avatar
-                          onClick={logout}
-                          sx={{
-                            width: 32,
-                            height: 32,
-                            fontSize: 12,
-                            fontWeight: 700,
-                            bgcolor: 'primary.main',
-                            cursor: 'pointer',
-                          }}
+                            {user?.name?.[0]?.toUpperCase()}
+                          </Avatar>
+                        }
+                        sx={{
+                          textTransform: 'none',
+                          fontFamily: 'var(--font-sans)',
+                          fontSize: '0.875rem',
+                          fontWeight: 600,
+                          color: 'text.primary',
+                          borderRadius: 0,
+                          px: 1.5,
+                          py: 0.75,
+                          '&:hover': { bgcolor: 'action.hover' },
+                        }}
+                      >
+                        {user?.name}
+                      </Button>
+
+                      <Menu
+                        anchorEl={anchorEl}
+                        open={isMenuOpen}
+                        onClose={handleCloseUserMenu}
+                        PaperProps={{
+                          elevation: 0,
+                          sx: {
+                            borderRadius: 0,
+                            mt: 1.5,
+                            minWidth: 200,
+                            border: '1px solid #e4e4e7',
+                            boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+                          },
+                        }}
+                        transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+                        anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+                      >
+                        <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid #e4e4e7' }}>
+                          <Typography variant="subtitle2" fontWeight={700} sx={{ color: '#09090b' }}>
+                            {user?.name}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                            {user?.email}
+                          </Typography>
+                        </Box>
+
+                        <MenuItem
+                          component={Link}
+                          to="/dashboard/perfil"
+                          onClick={handleCloseUserMenu}
+                          sx={{ py: 1, fontSize: '0.875rem' }}
                         >
-                          {user?.name?.[0]?.toUpperCase()}
-                        </Avatar>
-                      </Tooltip>
-                    </Stack>
+                          <ListItemIcon><UserIcon size={16} /></ListItemIcon>
+                          <ListItemText primary="Mi Perfil" />
+                        </MenuItem>
+
+                        <MenuItem
+                          component={Link}
+                          to="/dashboard/orders"
+                          onClick={handleCloseUserMenu}
+                          sx={{ py: 1, fontSize: '0.875rem' }}
+                        >
+                          <ListItemIcon><Package size={16} /></ListItemIcon>
+                          <ListItemText primary="Mis Órdenes" />
+                        </MenuItem>
+
+                        <MenuItem
+                          component={Link}
+                          to="/wishlist"
+                          onClick={handleCloseUserMenu}
+                          sx={{ py: 1, fontSize: '0.875rem' }}
+                        >
+                          <ListItemIcon><Heart size={16} style={{ color: '#ef4444' }} /></ListItemIcon>
+                          <ListItemText primary="Mi Lista de Deseos" />
+                        </MenuItem>
+
+                        {isAdmin && (
+                          <MenuItem
+                            component={Link}
+                            to="/dashboard"
+                            onClick={handleCloseUserMenu}
+                            sx={{ py: 1, fontSize: '0.875rem', fontWeight: 700 }}
+                          >
+                            <ListItemIcon><LayoutDashboard size={16} style={{ color: '#000000' }} /></ListItemIcon>
+                            <ListItemText primary="Panel BackOffice" primaryTypographyProps={{ fontWeight: 700 }} />
+                          </MenuItem>
+                        )}
+
+                        <Divider sx={{ my: 0.5 }} />
+
+                        <MenuItem
+                          onClick={() => {
+                            handleCloseUserMenu();
+                            logout();
+                          }}
+                          sx={{ py: 1, fontSize: '0.875rem', color: 'error.main' }}
+                        >
+                          <ListItemIcon><LogOut size={16} style={{ color: '#ef4444' }} /></ListItemIcon>
+                          <ListItemText primary="Cerrar Sesión" />
+                        </MenuItem>
+                      </Menu>
+                    </>
                   ) : (
                     <Link to="/login" style={{ textDecoration: 'none' }}>
                       <Button
@@ -272,13 +375,13 @@ export default function Navbar() {
                           textTransform: 'none',
                           fontFamily: 'var(--font-sans)',
                           fontSize: '0.8125rem',
-                          fontWeight: 500,
+                          fontWeight: 600,
                           borderRadius: 0,
-                          borderColor: 'divider',
-                          color: 'text.primary',
+                          borderColor: '#000000',
+                          color: '#000000',
                           '&:hover': {
-                            borderColor: 'text.primary',
-                            bgcolor: 'transparent',
+                            bgcolor: '#000000',
+                            color: '#ffffff',
                           },
                         }}
                       >
@@ -303,7 +406,7 @@ export default function Navbar() {
                     sx={{ color: 'text.primary' }}
                     aria-label="Abrir menú"
                   >
-                    <Menu size={22} />
+                    <MenuIcon size={22} />
                   </IconButton>
                 </>
               )}
@@ -361,20 +464,28 @@ export default function Navbar() {
                 alignItems="center"
                 sx={{ height: 42 }}
               >
-                {DESKTOP_NAV_LINKS.map((link, index) => {
+                {navLinks.map((link: any, index: number) => {
                   const isActive = link.search
                     ? false
                     : pathname === link.to
 
+                  const hasSubItems = link.subItems && link.subItems.length > 0
+
                   return (
                     <Stack key={link.label} direction="row" alignItems="center">
-                      <Box sx={{ position: 'relative', '&:hover .mega-menu': { opacity: 1, visibility: 'visible', transform: 'translateX(-50%) translateY(0)' } }}>
+                      <Box
+                        sx={{ position: 'relative' }}
+                        onMouseEnter={() => setHoveredMenuLabel(link.label)}
+                        onMouseLeave={() => setHoveredMenuLabel(null)}
+                      >
                         <Link
                           to={link.to}
                           search={link.search as any}
                           style={{
                             textDecoration: 'none',
-                            display: 'block',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
                             padding: '0 14px',
                             fontSize: '0.75rem',
                             fontFamily: 'var(--font-sans)',
@@ -384,89 +495,61 @@ export default function Navbar() {
                             color: isActive ? 'var(--color-gold)' : 'var(--foreground)',
                             transition: 'color 0.15s',
                           }}
-                          onMouseEnter={(e) => {
-                            if (!isActive) {
-                              ; (e.currentTarget as HTMLElement).style.color = 'var(--color-gold)'
-                            }
-                          }}
-                          onMouseLeave={(e) => {
-                            if (!isActive) {
-                              ; (e.currentTarget as HTMLElement).style.color = 'var(--foreground)'
-                            }
-                          }}
                         >
                           {link.label}
+                          {hasSubItems && <ChevronDown size={11} />}
                         </Link>
 
-                        {'dropdownGroups' in link && (
-                          <Box
-                            className="mega-menu"
+                        {/* Submenu Dropdown Popover */}
+                        {hasSubItems && hoveredMenuLabel === link.label && (
+                          <Paper
+                            elevation={8}
                             sx={{
                               position: 'absolute',
                               top: '100%',
-                              left: '50%',
-                              transform: 'translateX(-50%) translateY(10px)',
-                              opacity: 0,
-                              visibility: 'hidden',
-                              transition: 'all 0.2s ease',
-                              bgcolor: 'background.paper',
-                              boxShadow: 4,
-                              border: '1px solid',
-                              borderColor: 'divider',
-                              p: 3,
-                              pt: 2.5,
-                              zIndex: 1200,
-                              display: 'flex',
-                              gap: 5,
-                              mt: 0.5,
+                              left: 0,
+                              minWidth: 180,
+                              bgcolor: '#000000',
+                              color: '#ffffff',
+                              border: '1px solid #27272a',
+                              borderRadius: 0,
+                              py: 1,
+                              zIndex: 1400,
+                              boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
                             }}
                           >
-                            {link.dropdownGroups.map((group) => (
-                              <Box key={group.title} sx={{ minWidth: 120 }}>
-                                <Typography
-                                  variant="overline"
-                                  sx={{
-                                    display: 'block',
-                                    fontWeight: 700,
-                                    color: 'var(--color-gold)',
-                                    mb: 1.5,
-                                    letterSpacing: '0.08em',
-                                  }}
-                                >
-                                  {group.title}
-                                </Typography>
-                                <Stack spacing={1}>
-                                  {group.links.map((l) => (
-                                    <Link
-                                      key={l.label}
-                                      to={l.to}
-                                      search={l.search as any}
-                                      style={{
-                                        textDecoration: 'none',
-                                        color: 'var(--foreground)',
-                                        fontSize: '0.8125rem',
-                                        fontFamily: 'var(--font-sans)',
-                                        transition: 'color 0.15s',
-                                        display: 'block',
-                                        whiteSpace: 'nowrap'
-                                      }}
-                                      onMouseEnter={(e) => {
-                                        ; (e.currentTarget as HTMLElement).style.color = 'var(--color-gold)'
-                                      }}
-                                      onMouseLeave={(e) => {
-                                        ; (e.currentTarget as HTMLElement).style.color = 'var(--foreground)'
-                                      }}
-                                    >
-                                      {l.label}
-                                    </Link>
-                                  ))}
-                                </Stack>
+                            {link.subItems.map((sub: any) => (
+                              <Box
+                                key={sub.id || sub.label}
+                                component={Link}
+                                to={sub.to || '/catalogo'}
+                                search={sub.search as any}
+                                sx={{
+                                  display: 'block',
+                                  px: 2,
+                                  py: 1,
+                                  color: 'rgba(255, 255, 255, 0.85)',
+                                  textDecoration: 'none',
+                                  fontSize: '0.75rem',
+                                  fontFamily: 'var(--font-sans)',
+                                  fontWeight: 500,
+                                  letterSpacing: '0.05em',
+                                  textTransform: 'capitalize',
+                                  transition: 'all 0.15s ease',
+                                  '&:hover': {
+                                    bgcolor: 'rgba(212, 175, 55, 0.15)',
+                                    color: '#d4af37',
+                                    pl: 2.5,
+                                  },
+                                }}
+                              >
+                                {sub.label}
                               </Box>
                             ))}
-                          </Box>
+                          </Paper>
                         )}
                       </Box>
-                      {index < DESKTOP_NAV_LINKS.length - 1 && (
+                      {index < navLinks.length - 1 && (
                         <Box
                           sx={{
                             width: '1px',
@@ -497,14 +580,14 @@ export default function Navbar() {
               borderColor: 'divider',
             }}
           >
-            <Box component="img" src={logo} alt="WARD" sx={{ height: 32, objectFit: 'contain' }} />
+            <Box component="img" src={navLogo} alt="BOSWARD" sx={{ height: 32, objectFit: 'contain' }} />
             <IconButton size="small" onClick={() => setIsMobileOpen(false)}>
               <X size={20} />
             </IconButton>
           </Box>
 
           <Stack sx={{ px: 1, py: 2 }}>
-            {MOBILE_NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <Link
                 key={link.label}
                 to={link.to}
@@ -522,7 +605,7 @@ export default function Navbar() {
                     fontSize: '0.9375rem',
                     py: 1.25,
                     px: 2,
-                    borderRadius: 0.5,
+                    borderRadius: 0,
                     '&:hover': { bgcolor: 'action.hover' },
                   }}
                 >
@@ -538,13 +621,57 @@ export default function Navbar() {
             {isAuthenticated ? (
               <>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1, py: 1 }}>
-                  <Avatar sx={{ width: 32, height: 32, fontSize: 12, fontWeight: 700, bgcolor: 'primary.main' }}>
+                  <Avatar sx={{ width: 32, height: 32, fontSize: 12, fontWeight: 700, bgcolor: '#000000', color: '#ffffff', borderRadius: 0 }}>
                     {user?.name?.[0]?.toUpperCase()}
                   </Avatar>
-                  <Typography variant="body2" sx={{ fontFamily: 'var(--font-sans)', fontWeight: 500 }}>
-                    {user?.name}
-                  </Typography>
+                  <Box>
+                    <Typography variant="body2" sx={{ fontFamily: 'var(--font-sans)', fontWeight: 700 }}>
+                      {user?.name}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                      {user?.email}
+                    </Typography>
+                  </Box>
                 </Box>
+
+                <Link to="/dashboard/perfil" onClick={() => setIsMobileOpen(false)} style={{ textDecoration: 'none' }}>
+                  <Button
+                    fullWidth
+                    startIcon={<UserIcon size={16} />}
+                    sx={{
+                      justifyContent: 'flex-start',
+                      textTransform: 'none',
+                      fontFamily: 'var(--font-sans)',
+                      color: 'text.primary',
+                      fontWeight: 600,
+                      py: 1,
+                      px: 2,
+                      borderRadius: 0,
+                    }}
+                  >
+                    Mi Perfil
+                  </Button>
+                </Link>
+
+                <Link to="/dashboard/orders" onClick={() => setIsMobileOpen(false)} style={{ textDecoration: 'none' }}>
+                  <Button
+                    fullWidth
+                    startIcon={<Package size={16} />}
+                    sx={{
+                      justifyContent: 'flex-start',
+                      textTransform: 'none',
+                      fontFamily: 'var(--font-sans)',
+                      color: 'text.primary',
+                      fontWeight: 600,
+                      py: 1,
+                      px: 2,
+                      borderRadius: 0,
+                    }}
+                  >
+                    Mis Órdenes
+                  </Button>
+                </Link>
+
                 {isAdmin && (
                   <Link to="/dashboard" onClick={() => setIsMobileOpen(false)} style={{ textDecoration: 'none' }}>
                     <Button
@@ -555,16 +682,17 @@ export default function Navbar() {
                         textTransform: 'none',
                         fontFamily: 'var(--font-sans)',
                         color: 'text.primary',
-                        fontWeight: 600,
+                        fontWeight: 700,
                         py: 1.25,
                         px: 2,
-                        borderRadius: 0.5,
+                        borderRadius: 0,
                       }}
                     >
-                      Backoffice
+                      Panel BackOffice
                     </Button>
                   </Link>
                 )}
+
                 <Button
                   fullWidth
                   startIcon={<LogOut size={16} />}
@@ -576,7 +704,7 @@ export default function Navbar() {
                     color: 'error.main',
                     py: 1.25,
                     px: 2,
-                    borderRadius: 0.5,
+                    borderRadius: 0,
                   }}
                 >
                   Cerrar sesión
@@ -590,11 +718,13 @@ export default function Navbar() {
                   startIcon={<LogIn size={16} />}
                   sx={{
                     textTransform: 'none',
-                    fontWeight: 600,
+                    fontWeight: 700,
                     fontFamily: 'var(--font-sans)',
                     borderRadius: 0,
-                    bgcolor: 'primary.main',
+                    bgcolor: '#000000',
+                    color: '#ffffff',
                     py: 1.25,
+                    '&:hover': { bgcolor: '#27272a' },
                   }}
                 >
                   Iniciar Sesión

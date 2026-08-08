@@ -4,6 +4,7 @@ export type ContainerMaterial = 'vidrio' | 'plastico'
 
 export interface Perfume {
     id: string
+    slug?: string
     name: string
     brand: string
     description: string
@@ -15,6 +16,7 @@ export interface Perfume {
     size: string
     stock: number
     imageUrl: string
+    secondaryImageUrl?: string
 }
 
 export interface CreatePerfumeRequest {
@@ -29,4 +31,5 @@ export interface CreatePerfumeRequest {
     size?: string
     stock: number
     imageUrl?: string
+    secondaryImageUrl?: string
 }

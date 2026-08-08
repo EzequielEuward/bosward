@@ -11,6 +11,11 @@ export async function getPerfumeByIdApi(id: string): Promise<Perfume> {
     return response.data
 }
 
+export async function getPerfumeBySlugApi(slug: string): Promise<Perfume> {
+    const response = await apiClient.get<Perfume>(`/perfumes/slug/${slug}`)
+    return response.data
+}
+
 export async function createPerfumeApi(data: CreatePerfumeRequest): Promise<Perfume> {
     const response = await apiClient.post<Perfume>('/perfumes', data)
     return response.data

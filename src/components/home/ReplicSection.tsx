@@ -1,132 +1,242 @@
 import { Link } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import {
-    Box,
-    Container,
-    Typography,
-    Grid,
-    Button,
-    alpha
+  Box,
+  Container,
+  Typography,
+  Grid,
+  Button,
+  Stack,
+  alpha
 } from '@mui/material';
 import { usePerfumes } from '@/hooks/usePerfumes';
 import { toProductList } from '@/lib/perfumeToProduct';
 import { ProductCard } from '@/components/home/ProductCard';
+import { useSiteAssets } from '@/contexts/SiteAssetsContext';
 
 const MotionBox = motion(Box);
 
 export const ReplicSection = () => {
-    const { data: perfumes } = usePerfumes();
-    const replicas = toProductList(perfumes, { type: 'replica', limit: 3 });
+  const { data: perfumes } = usePerfumes();
+  const { getAssetUrl, getAssetTitle, getAssetSubtitle } = useSiteAssets();
+  const replicas = toProductList(perfumes, { type: 'replica', limit: 3 });
 
-    const goldColor = '#D4AF37';
+  const goldColor = '#D4AF37';
+  const promoBannerBg = getAssetUrl(
+    'banner_promo',
+    'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&q=80&w=1200'
+  );
+  const bannerTitle = getAssetTitle('banner_promo', 'Colección Exclusiva de Réplicas VIP');
+  const bannerSubtitle = getAssetSubtitle(
+    'banner_promo',
+    'La misma fijación y elegancia a un precio accesible.'
+  );
 
-    if (replicas.length === 0) return null;
-
-    return (
-        <Box
-            component="section"
-            sx={{
-                py: 12,
-                px: { xs: 3, lg: 4 },
-                bgcolor: '#000000',
-                color: '#FFFFFF',
-            }}
+  return (
+    <Box
+      component="section"
+      sx={{
+        py: 12,
+        px: { xs: 2, lg: 4 },
+        bgcolor: '#09090b',
+        color: '#FFFFFF',
+      }}
+    >
+      <Container maxWidth="lg">
+        {/* Featured Banner Card driven by Site Assets */}
+        <MotionBox
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7 }}
+          sx={{
+            position: 'relative',
+            borderRadius: 0,
+            overflow: 'hidden',
+            mb: 8,
+            minHeight: { xs: 260, md: 320 },
+            display: 'flex',
+            alignItems: 'center',
+            border: '1px solid rgba(212, 175, 55, 0.25)',
+            boxShadow: '0 16px 40px rgba(0,0,0,0.5)',
+          }}
         >
-            <Container maxWidth="lg">
-                <MotionBox
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6 }}
-                    sx={{ textAlign: 'center', mb: 8 }}
-                >
-                    <Typography
-                        component="span"
-                        sx={{
-                            color: goldColor,
-                            fontSize: '0.75rem',
-                            letterSpacing: '0.3em',
-                            textTransform: 'uppercase',
-                            fontWeight: 500,
-                        }}
-                    >
-                        Premium
-                    </Typography>
-                    <Typography
-                        variant="h2"
-                        sx={{
-                            fontFamily: 'var(--font-serif)',
-                            fontSize: { xs: '1.875rem', md: '2.5rem' },
-                            fontWeight: 'bold',
-                            mt: 1.5,
-                            color: '#FFFFFF',
-                        }}
-                    >
-                        Réplicas de Alta Gama
-                    </Typography>
-                    <Typography
-                        sx={{
-                            mt: 2,
-                            color: alpha('#FFFFFF', 0.6),
-                            maxWidth: '38rem',
-                            mx: 'auto',
-                            lineHeight: 1.7,
-                            fontSize: '0.9375rem',
-                        }}
-                    >
-                        Mismas pirámides olfativas, misma calidad. Accede a las fragancias más
-                        exclusivas del mundo a un precio justo.
-                    </Typography>
-                </MotionBox>
+          <Box
+            component="img"
+            src={promoBannerBg}
+            alt={bannerTitle}
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              filter: 'brightness(0.65) contrast(1.1)',
+            }}
+          />
+          <Box
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              background:
+                'linear-gradient(to right, rgba(9,9,11,0.9) 0%, rgba(9,9,11,0.5) 60%, transparent 100%)',
+            }}
+          />
+          <Box sx={{ position: 'relative', zIndex: 2, p: { xs: 4, md: 6 }, maxWidth: 650 }}>
+            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
+              <Sparkles size={18} style={{ color: goldColor }} />
+              <Typography
+                sx={{
+                  color: goldColor,
+                  fontSize: '0.75rem',
+                  letterSpacing: '0.25em',
+                  textTransform: 'uppercase',
+                  fontWeight: 700,
+                }}
+              >
+                PROMO DESTACADA
+              </Typography>
+            </Stack>
+            <Typography
+              variant="h3"
+              sx={{
+                fontFamily: 'var(--font-serif)',
+                fontWeight: 700,
+                fontSize: { xs: '1.75rem', md: '2.5rem' },
+                color: 'white',
+                mb: 1.5,
+                lineHeight: 1.2,
+              }}
+            >
+              {bannerTitle}
+            </Typography>
+            <Typography
+              sx={{
+                color: 'rgba(255,255,255,0.85)',
+                fontSize: { xs: '0.95rem', md: '1.1rem' },
+                mb: 3,
+                lineHeight: 1.5,
+              }}
+            >
+              {bannerSubtitle}
+            </Typography>
+            <Link to="/catalogo" search={{ type: 'replica' }} style={{ textDecoration: 'none' }}>
+              <Button
+                variant="contained"
+                endIcon={<ArrowRight size={18} />}
+                sx={{
+                  bgcolor: goldColor,
+                  color: 'black',
+                  fontWeight: 700,
+                  px: 3.5,
+                  py: 1.25,
+                  borderRadius: 0,
+                  '&:hover': { bgcolor: '#F3E5AB' },
+                }}
+              >
+                Ver Colección
+              </Button>
+            </Link>
+          </Box>
+        </MotionBox>
 
-                <Grid container spacing={4}>
-                    {replicas.map((product, i) => (
-                        <Grid key={product.id} size={{ xs: 12, sm: 6, lg: 4 }}>
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.5, delay: i * 0.12 }}
-                            >
-                                <ProductCard product={product} variant="dark" />
-                            </motion.div>
-                        </Grid>
-                    ))}
-                </Grid>
+        <MotionBox
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          sx={{ textAlign: 'center', mb: 6 }}
+        >
+          <Typography
+            component="span"
+            sx={{
+              color: goldColor,
+              fontSize: '0.75rem',
+              letterSpacing: '0.3em',
+              textTransform: 'uppercase',
+              fontWeight: 600,
+            }}
+          >
+            SELECCIÓN PREMIUM
+          </Typography>
+          <Typography
+            variant="h2"
+            sx={{
+              fontFamily: 'var(--font-serif)',
+              fontSize: { xs: '1.875rem', md: '2.5rem' },
+              fontWeight: 'bold',
+              mt: 1,
+              color: '#FFFFFF',
+            }}
+          >
+            Réplicas de Alta Gama
+          </Typography>
+          <Typography
+            sx={{
+              mt: 1.5,
+              color: alpha('#FFFFFF', 0.65),
+              maxWidth: '38rem',
+              mx: 'auto',
+              lineHeight: 1.7,
+              fontSize: '0.9375rem',
+            }}
+          >
+            Mismas pirámides olfativas, misma fijación. Accede a las fragancias más
+            exclusivas del mundo a un precio accesible.
+          </Typography>
+        </MotionBox>
 
-                <MotionBox
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.4 }}
-                    sx={{ textAlign: 'center', mt: 8 }}
+        {replicas.length > 0 && (
+          <Grid container spacing={4}>
+            {replicas.map((product, i) => (
+              <Grid key={product.id} size={{ xs: 12, sm: 6, lg: 4 }}>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: i * 0.12 }}
                 >
-                    <Link to="/catalogo" search={{ type: 'replica' }} style={{ textDecoration: 'none' }}>
-                        <Button
-                            variant="outlined"
-                            endIcon={<ArrowRight size={16} />}
-                            sx={{
-                                height: 50,
-                                px: 5,
-                                color: '#FFFFFF',
-                                borderColor: alpha('#FFFFFF', 0.25),
-                                borderRadius: 0,
-                                fontSize: '0.75rem',
-                                fontFamily: 'var(--font-sans)',
-                                letterSpacing: '0.15em',
-                                textTransform: 'uppercase',
-                                '&:hover': {
-                                    borderColor: '#FFFFFF',
-                                    bgcolor: alpha('#FFFFFF', 0.07),
-                                },
-                            }}
-                        >
-                            Ver todas las réplicas
-                        </Button>
-                    </Link>
-                </MotionBox>
-            </Container>
-        </Box>
-    );
+                  <ProductCard product={product} variant="dark" />
+                </motion.div>
+              </Grid>
+            ))}
+          </Grid>
+        )}
+
+        <MotionBox
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.4 }}
+          sx={{ textAlign: 'center', mt: 7 }}
+        >
+          <Link to="/catalogo" search={{ type: 'replica' }} style={{ textDecoration: 'none' }}>
+            <Button
+              variant="outlined"
+              endIcon={<ArrowRight size={16} />}
+              sx={{
+                height: 48,
+                px: 4,
+                color: '#FFFFFF',
+                borderColor: alpha('#FFFFFF', 0.3),
+                borderRadius: 3,
+                fontSize: '0.8125rem',
+                fontFamily: 'var(--font-sans)',
+                fontWeight: 600,
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                '&:hover': {
+                  borderColor: '#FFFFFF',
+                  bgcolor: alpha('#FFFFFF', 0.1),
+                },
+              }}
+            >
+              Ver todas las réplicas
+            </Button>
+          </Link>
+        </MotionBox>
+      </Container>
+    </Box>
+  );
 };

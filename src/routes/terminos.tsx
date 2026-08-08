@@ -59,19 +59,19 @@ function TermsPage() {
         </Box>
 
         <Section title="1. Aceptación de los términos">
-          Al acceder y utilizar el sitio web de WARD Perfumes, aceptás cumplir con estos Términos y Condiciones. Si no estás de acuerdo con alguna de las condiciones aquí establecidas, te pedimos que no utilices nuestro sitio.
+          Al acceder y utilizar el sitio web de BOSWARD Perfumes, aceptás cumplir con estos Términos y Condiciones. Si no estás de acuerdo con alguna de las condiciones aquí establecidas, te pedimos que no utilices nuestro sitio.
         </Section>
 
         <Section title="2. Productos y precios">
-          Todos los precios publicados están expresados en pesos argentinos (ARS) e incluyen IVA cuando corresponda. WARD Perfumes se reserva el derecho de modificar precios sin previo aviso. Los cambios no afectarán pedidos ya confirmados.
+          Todos los precios publicados están expresados en pesos argentinos (ARS) e incluyen IVA cuando corresponda. BOSWARD Perfumes se reserva el derecho de modificar precios sin previo aviso. Los cambios no afectarán pedidos ya confirmados.
         </Section>
 
         <Section title="3. Proceso de compra">
-          Al realizar un pedido, recibirás una confirmación por email. La compra se concreta una vez verificado el pago. WARD Perfumes se reserva el derecho de cancelar pedidos en caso de error de precio, falta de stock o información de pago inválida.
+          Al realizar un pedido, recibirás una confirmación por email. La compra se concreta una vez verificado el pago. BOSWARD Perfumes se reserva el derecho de cancelar pedidos en caso de error de precio, falta de stock o información de pago inválida.
         </Section>
 
         <Section title="4. Envíos">
-          Los envíos se realizan a todo el territorio argentino. Los plazos de entrega son estimativos y pueden variar según la localidad y la empresa de mensajería. WARD Perfumes no se responsabiliza por demoras atribuibles al servicio de correo.
+          Los envíos se realizan a todo el territorio argentino. Los plazos de entrega son estimativos y pueden variar según la localidad y la empresa de mensajería. BOSWARD Perfumes no se responsabiliza por demoras atribuibles al servicio de correo.
         </Section>
 
         <Section title="5. Devoluciones y reembolsos">
@@ -79,11 +79,11 @@ function TermsPage() {
         </Section>
 
         <Section title="6. Propiedad intelectual">
-          Todos los contenidos del sitio (textos, imágenes, logotipos) son propiedad de WARD Perfumes o de sus respectivos titulares. Está prohibida su reproducción total o parcial sin autorización expresa.
+          Todos los contenidos del sitio (textos, imágenes, logotipos) son propiedad de BOSWARD Perfumes o de sus respectivos titulares. Está prohibida su reproducción total o parcial sin autorización expresa.
         </Section>
 
         <Section title="7. Limitación de responsabilidad">
-          WARD Perfumes no será responsable por daños indirectos, incidentales o consecuentes derivados del uso del sitio o de los productos adquiridos, salvo lo establecido por la legislación argentina de defensa del consumidor.
+          BOSWARD Perfumes no será responsable por daños indirectos, incidentales o consecuentes derivados del uso del sitio o de los productos adquiridos, salvo lo establecido por la legislación argentina de defensa del consumidor.
         </Section>
 
         <Section title="8. Ley aplicable">

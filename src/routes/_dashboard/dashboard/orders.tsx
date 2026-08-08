@@ -1,6 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router'
-import OrdersPage from '@/components/dashboard/OrdersPage'
+import { createFileRoute } from '@tanstack/react-router';
+import { UserOrdersPage } from '@/components/user/UserOrdersPage';
 
 export const Route = createFileRoute('/_dashboard/dashboard/orders')({
-  component: OrdersPage,
-})
+  component: UserOrdersPage,
+});
