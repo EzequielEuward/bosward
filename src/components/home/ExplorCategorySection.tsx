@@ -77,15 +77,16 @@ export const ExplorCategorySection = () => {
           </Typography>
         </motion.div>
 
-        <Grid container spacing={3}>
+        <Grid container spacing={{ xs: 2, md: 3 }}>
           {categories.map((cat, i) => (
-            <Grid key={cat.label} size={{ xs: 12, md: 4 }}>
+            <Grid key={cat.label} size={{ xs: 12, sm: 6, md: 4 }}>
               <motion.div
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
                 variants={fadeUp}
                 custom={i + 1}
+                whileTap={{ scale: 0.97 }}
               >
                 <Link
                   to="/catalogo"
@@ -95,7 +96,7 @@ export const ExplorCategorySection = () => {
                   <Box
                     sx={{
                       position: 'relative',
-                      aspectRatio: '3/4',
+                      aspectRatio: { xs: '16/9', sm: '3/4' },
                       overflow: 'hidden',
                       borderRadius: 0,
                       cursor: 'pointer',
@@ -121,7 +122,7 @@ export const ExplorCategorySection = () => {
                       sx={{
                         position: 'absolute',
                         inset: 0,
-                        background: 'linear-gradient(to top, rgba(9,9,11,0.9) 0%, rgba(9,9,11,0.3) 50%, transparent 100%)'
+                        background: 'linear-gradient(to top, rgba(9,9,11,0.92) 0%, rgba(9,9,11,0.3) 60%, transparent 100%)'
                       }}
                     />
 
@@ -131,7 +132,7 @@ export const ExplorCategorySection = () => {
                         bottom: 0,
                         left: 0,
                         right: 0,
-                        p: 4
+                        p: { xs: 2.5, md: 4 }
                       }}
                     >
                       <Typography
@@ -140,8 +141,8 @@ export const ExplorCategorySection = () => {
                         sx={{
                           fontFamily: "var(--font-serif)",
                           color: "white",
-                          mb: 1,
-                          fontSize: '1.75rem',
+                          mb: 0.5,
+                          fontSize: { xs: '1.25rem', md: '1.75rem' },
                           fontWeight: 600
                         }}
                       >
@@ -154,16 +155,16 @@ export const ExplorCategorySection = () => {
                         spacing={1}
                         className="cat-text"
                         sx={{
-                          color: 'rgba(255,255,255,0.7)',
+                          color: 'rgba(255,255,255,0.75)',
                           textTransform: 'uppercase',
-                          fontSize: '0.75rem',
+                          fontSize: { xs: '0.6875rem', md: '0.75rem' },
                           letterSpacing: '0.15em',
                           fontWeight: 700,
                           transition: 'color 0.3s ease'
                         }}
                       >
                         <span>Explorar Colección</span>
-                        <ArrowForwardIcon sx={{ fontSize: 16 }} />
+                        <ArrowForwardIcon sx={{ fontSize: 14 }} />
                       </Stack>
                     </Box>
                   </Box>

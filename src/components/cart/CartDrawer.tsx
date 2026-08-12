@@ -30,7 +30,8 @@ const CartDrawer: React.FC = () => {
   };
 
   const handleCheckout = () => {
-    setCheckoutSnackbar(true);
+    setIsOpen(false);
+    navigate({ to: '/checkout' });
   };
 
   return (

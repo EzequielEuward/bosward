@@ -8,7 +8,9 @@ import {
   Grid,
   Button,
   Stack,
-  alpha
+  alpha,
+  useTheme,
+  useMediaQuery,
 } from '@mui/material';
 import { usePerfumes } from '@/hooks/usePerfumes';
 import { toProductList } from '@/lib/perfumeToProduct';
@@ -20,7 +22,12 @@ const MotionBox = motion(Box);
 export const ReplicSection = () => {
   const { data: perfumes } = usePerfumes();
   const { getAssetUrl, getAssetTitle, getAssetSubtitle } = useSiteAssets();
-  const replicas = toProductList(perfumes, { type: 'replica', limit: 3 });
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+  // 2 replicas on mobile, 3 on desktop
+  const limit = isMobile ? 2 : 3;
+  const replicas = toProductList(perfumes, { type: 'replica', limit });
 
   const goldColor = '#D4AF37';
   const promoBannerBg = getAssetUrl(
@@ -37,7 +44,7 @@ export const ReplicSection = () => {
     <Box
       component="section"
       sx={{
-        py: 12,
+        py: { xs: 8, md: 12 },
         px: { xs: 2, lg: 4 },
         bgcolor: '#09090b',
         color: '#FFFFFF',
@@ -54,8 +61,8 @@ export const ReplicSection = () => {
             position: 'relative',
             borderRadius: 0,
             overflow: 'hidden',
-            mb: 8,
-            minHeight: { xs: 260, md: 320 },
+            mb: { xs: 5, md: 8 },
+            minHeight: { xs: 220, md: 320 },
             display: 'flex',
             alignItems: 'center',
             border: '1px solid rgba(212, 175, 55, 0.25)',
@@ -80,16 +87,16 @@ export const ReplicSection = () => {
               position: 'absolute',
               inset: 0,
               background:
-                'linear-gradient(to right, rgba(9,9,11,0.9) 0%, rgba(9,9,11,0.5) 60%, transparent 100%)',
+                'linear-gradient(to right, rgba(9,9,11,0.95) 0%, rgba(9,9,11,0.6) 60%, transparent 100%)',
             }}
           />
-          <Box sx={{ position: 'relative', zIndex: 2, p: { xs: 4, md: 6 }, maxWidth: 650 }}>
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
-              <Sparkles size={18} style={{ color: goldColor }} />
+          <Box sx={{ position: 'relative', zIndex: 2, p: { xs: 3, md: 6 }, maxWidth: 650 }}>
+            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
+              <Sparkles size={16} style={{ color: goldColor }} />
               <Typography
                 sx={{
                   color: goldColor,
-                  fontSize: '0.75rem',
+                  fontSize: { xs: '0.6875rem', md: '0.75rem' },
                   letterSpacing: '0.25em',
                   textTransform: 'uppercase',
                   fontWeight: 700,
@@ -103,9 +110,9 @@ export const ReplicSection = () => {
               sx={{
                 fontFamily: 'var(--font-serif)',
                 fontWeight: 700,
-                fontSize: { xs: '1.75rem', md: '2.5rem' },
+                fontSize: { xs: '1.4rem', md: '2.5rem' },
                 color: 'white',
-                mb: 1.5,
+                mb: 1,
                 lineHeight: 1.2,
               }}
             >
@@ -114,9 +121,9 @@ export const ReplicSection = () => {
             <Typography
               sx={{
                 color: 'rgba(255,255,255,0.85)',
-                fontSize: { xs: '0.95rem', md: '1.1rem' },
-                mb: 3,
-                lineHeight: 1.5,
+                fontSize: { xs: '0.875rem', md: '1.1rem' },
+                mb: 2.5,
+                lineHeight: 1.4,
               }}
             >
               {bannerSubtitle}
@@ -124,13 +131,14 @@ export const ReplicSection = () => {
             <Link to="/catalogo" search={{ type: 'replica' }} style={{ textDecoration: 'none' }}>
               <Button
                 variant="contained"
-                endIcon={<ArrowRight size={18} />}
+                endIcon={<ArrowRight size={16} />}
                 sx={{
                   bgcolor: goldColor,
                   color: 'black',
                   fontWeight: 700,
-                  px: 3.5,
-                  py: 1.25,
+                  px: { xs: 2.5, md: 3.5 },
+                  py: { xs: 1, md: 1.25 },
+                  fontSize: { xs: '0.8125rem', md: '0.875rem' },
                   borderRadius: 0,
                   '&:hover': { bgcolor: '#F3E5AB' },
                 }}
@@ -146,7 +154,7 @@ export const ReplicSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          sx={{ textAlign: 'center', mb: 6 }}
+          sx={{ textAlign: 'center', mb: { xs: 4, md: 6 } }}
         >
           <Typography
             component="span"
@@ -164,7 +172,7 @@ export const ReplicSection = () => {
             variant="h2"
             sx={{
               fontFamily: 'var(--font-serif)',
-              fontSize: { xs: '1.875rem', md: '2.5rem' },
+              fontSize: { xs: '1.6rem', md: '2.5rem' },
               fontWeight: 'bold',
               mt: 1,
               color: '#FFFFFF',
@@ -178,8 +186,8 @@ export const ReplicSection = () => {
               color: alpha('#FFFFFF', 0.65),
               maxWidth: '38rem',
               mx: 'auto',
-              lineHeight: 1.7,
-              fontSize: '0.9375rem',
+              lineHeight: 1.6,
+              fontSize: { xs: '0.875rem', md: '0.9375rem' },
             }}
           >
             Mismas pirámides olfativas, misma fijación. Accede a las fragancias más
@@ -188,14 +196,15 @@ export const ReplicSection = () => {
         </MotionBox>
 
         {replicas.length > 0 && (
-          <Grid container spacing={4}>
+          <Grid container spacing={{ xs: 1.5, sm: 2, md: 4 }}>
             {replicas.map((product, i) => (
-              <Grid key={product.id} size={{ xs: 12, sm: 6, lg: 4 }}>
+              <Grid key={product.id} size={{ xs: 6, sm: 6, md: 4 }}>
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: i * 0.12 }}
+                  whileTap={{ scale: 0.98 }}
                 >
                   <ProductCard product={product} variant="dark" />
                 </motion.div>

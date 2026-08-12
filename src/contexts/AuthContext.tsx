@@ -25,7 +25,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             if (firebaseUser) {
                 try {
                     setUser(await getMeApi())
-                } catch {
+                } catch (err) {
+                    console.warn('[AuthContext] Backend /auth/me error (revisar VITE_API_URL / CORS):', err)
                     // Si el backend falla puntualmente, no desloguear: usar los claims del token
                     const { claims } = await firebaseUser.getIdTokenResult()
                     setUser({

@@ -20,7 +20,11 @@ export function authErrorMessage(error: unknown, fallback: string): string | nul
             return null
         case 'auth/account-exists-with-different-credential':
             return 'Ya existe una cuenta con ese email. Iniciá sesión con tu método original.'
+        case 'auth/unauthorized-domain':
+            return 'Dominio no autorizado en Firebase Console. Debes agregar bosward.com.ar en los Dominios Autorizados de Firebase.'
+        case 'auth/operation-not-allowed':
+            return 'El inicio de sesión con Google no está habilitado en Firebase Console.'
         default:
-            return fallback
+            return (error as { message?: string })?.message || fallback
     }
 }

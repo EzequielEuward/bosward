@@ -12,8 +12,12 @@ import {
   Button,
   Drawer,
   IconButton,
+  Chip,
+  useTheme,
+  useMediaQuery,
 } from '@mui/material';
-import { Search, Filter, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Search, Filter, X, Tag, Sparkles, ChevronDown } from 'lucide-react';
 import { usePerfumes } from '@/hooks/usePerfumes';
 import { useCategories } from '@/hooks/useCategories';
 import { useBrands } from '@/hooks/useBrands';
@@ -34,11 +38,19 @@ export function UnifiedListingPage({ mode, slug }: UnifiedListingPageProps) {
   const { data: categories } = useCategories();
   const { data: brands } = useBrands();
   const { data: availableFiltersData } = useAvailableFilters();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<'featured' | 'price-asc' | 'price-desc' | 'name'>('featured');
   const [selectedFilters, setSelectedFilters] = useState<ActiveFiltersState>({});
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [activeCategoryTab, setActiveCategoryTab] = useState<string>('all');
+  
+  // Fewer items initially on mobile for a cleaner, faster look
+  const INITIAL_MOBILE_LIMIT = 6;
+  const INITIAL_DESKTOP_LIMIT = 12;
+  const [visibleCount, setVisibleCount] = useState<number>(isMobile ? INITIAL_MOBILE_LIMIT : INITIAL_DESKTOP_LIMIT);
 
   // 1. Resolve Target Metadata (Category, Brand, or Catalog)
   const meta = useMemo(() => {
@@ -50,7 +62,7 @@ export function UnifiedListingPage({ mode, slug }: UnifiedListingPageProps) {
         return {
           title: cat.name,
           description: cat.description || `Fragancias y productos seleccionados en la categoría ${cat.name}.`,
-          bannerUrl: cat.bannerUrl || cat.imageUrl,
+          bannerUrl: undefined,
           bgColor: cat.bgColor,
           badgeLabel: 'CATEGORÍA',
           breadcrumbLabel: cat.name,
@@ -112,7 +124,7 @@ export function UnifiedListingPage({ mode, slug }: UnifiedListingPageProps) {
     return DEFAULT_FALLBACK_PRODUCTS;
   }, [perfumes]);
 
-  // 3. Filter products by mode (Category / Brand), search string, and dynamic sidebar filters
+  // 3. Filter products by mode (Category / Brand), search string, active category tab, and dynamic sidebar filters
   const filteredProducts = useMemo(() => {
     return allProducts.filter((p) => {
       // Primary mode scope
@@ -132,6 +144,17 @@ export function UnifiedListingPage({ mode, slug }: UnifiedListingPageProps) {
           targetSlug.includes(p.brand.toLowerCase()) ||
           p.brand.toLowerCase().includes(targetSlug);
         if (!matchesBrand) return false;
+      }
+
+      // Quick Category Tab filter
+      if (activeCategoryTab !== 'all') {
+        if (activeCategoryTab === 'original') {
+          if (p.type !== 'original') return false;
+        } else if (activeCategoryTab === 'replica') {
+          if (p.type !== 'replica') return false;
+        } else if (['hombre', 'mujer', 'unisex'].includes(activeCategoryTab)) {
+          if (p.category.toLowerCase() !== activeCategoryTab) return false;
+        }
       }
 
       // Search bar filter
@@ -178,7 +201,7 @@ export function UnifiedListingPage({ mode, slug }: UnifiedListingPageProps) {
 
       return true;
     });
-  }, [allProducts, mode, slug, search, selectedFilters]);
+  }, [allProducts, mode, slug, search, selectedFilters, activeCategoryTab]);
 
   // 4. Sorting logic
   const sortedProducts = useMemo(() => {
@@ -193,16 +216,29 @@ export function UnifiedListingPage({ mode, slug }: UnifiedListingPageProps) {
     return list;
   }, [filteredProducts, sort]);
 
+  // Slice products according to visibleCount for clean mobile display
+  const displayedProducts = useMemo(() => {
+    return sortedProducts.slice(0, visibleCount);
+  }, [sortedProducts, visibleCount]);
+
   const handleFilterChange = (key: string, value: any) => {
     setSelectedFilters((prev) => ({
       ...prev,
       [key]: value,
     }));
+    setVisibleCount(isMobile ? INITIAL_MOBILE_LIMIT : INITIAL_DESKTOP_LIMIT);
   };
 
   const handleClearFilters = () => {
     setSelectedFilters({});
     setSearch('');
+    setActiveCategoryTab('all');
+    setVisibleCount(isMobile ? INITIAL_MOBILE_LIMIT : INITIAL_DESKTOP_LIMIT);
+  };
+
+  const handleCategoryTabChange = (tabKey: string) => {
+    setActiveCategoryTab(tabKey);
+    setVisibleCount(isMobile ? INITIAL_MOBILE_LIMIT : INITIAL_DESKTOP_LIMIT);
   };
 
   if (loadingPerfumes) {
@@ -213,35 +249,135 @@ export function UnifiedListingPage({ mode, slug }: UnifiedListingPageProps) {
     );
   }
 
+  const categoryTabs = [
+    { key: 'all', label: 'Todos' },
+    { key: 'original', label: 'Originales' },
+    { key: 'replica', label: 'Réplicas VIP' },
+    { key: 'hombre', label: 'Hombre' },
+    { key: 'mujer', label: 'Mujer' },
+    { key: 'unisex', label: 'Unisex' },
+  ];
+
   return (
     <Box component="main" sx={{ bgcolor: 'background.default', minHeight: '100vh', pt: 0, pb: 10 }}>
-      {/* 1. BANNER */}
-      <ListingBanner
-        title={meta.title}
-        description={meta.description}
-        bannerUrl={meta.bannerUrl}
-        bgColor={meta.bgColor}
-        logoUrl={meta.logoUrl}
-        badgeLabel={meta.badgeLabel}
-      />
+      {/* 1. BANNER solo para Marca o Catálogo General */}
+      {mode === 'brand' && (
+        <ListingBanner
+          title={meta.title}
+          description={meta.description}
+          bannerUrl={meta.bannerUrl}
+          bgColor={meta.bgColor}
+          logoUrl={meta.logoUrl}
+          badgeLabel={meta.badgeLabel}
+          isBrandCover={true}
+        />
+      )}
 
-      <Container maxWidth="xl">
+      {mode === 'catalog' && (
+        <ListingBanner
+          title={meta.title}
+          description={meta.description}
+          bannerUrl={meta.bannerUrl}
+          bgColor={meta.bgColor}
+          logoUrl={meta.logoUrl}
+          badgeLabel={meta.badgeLabel}
+          isBrandCover={false}
+        />
+      )}
+
+      <Container maxWidth="xl" sx={{ pt: mode === 'category' ? 3 : 0 }}>
         {/* 2. BREADCRUMB */}
         <ListingBreadcrumbs items={[{ label: meta.breadcrumbLabel }]} />
 
-        {/* 3. TITLE & DESCRIPTION */}
-        <Box sx={{ mb: 4 }}>
-          <Typography
-            variant="h4"
-            fontWeight={800}
-            sx={{ fontFamily: 'var(--font-serif)', letterSpacing: '-0.02em', mb: 0.5, color: '#09090b' }}
-          >
-            {meta.title}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Mostrando {sortedProducts.length} producto{sortedProducts.length === 1 ? '' : 's'} disponible
-            {sortedProducts.length === 1 ? '' : 's'}
-          </Typography>
+        {/* 3. TITLE & DESCRIPTION FOR CATEGORIES */}
+        {mode === 'category' && (
+          <Box sx={{ mb: 3, pt: 1, pb: 2, borderBottom: '1px solid #e4e4e7' }}>
+            <Stack direction="row" alignItems="center" spacing={1.5} mb={1}>
+              <Tag size={20} style={{ color: '#D4AF37' }} />
+              <Chip
+                label="CATEGORÍA"
+                size="small"
+                sx={{
+                  bgcolor: '#f4f4f5',
+                  color: '#18181b',
+                  fontWeight: 700,
+                  fontSize: 10,
+                  borderRadius: 0,
+                }}
+              />
+            </Stack>
+            <Typography
+              variant="h3"
+              fontWeight={800}
+              sx={{ fontFamily: 'var(--font-serif)', letterSpacing: '-0.02em', mb: 1, color: '#09090b', fontSize: { xs: '1.75rem', md: '2.5rem' } }}
+            >
+              {meta.title}
+            </Typography>
+            {meta.description && (
+              <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 700, mb: 1, fontSize: { xs: '0.875rem', md: '1rem' } }}>
+                {meta.description}
+              </Typography>
+            )}
+            <Typography variant="caption" color="text.secondary" fontWeight={600}>
+              Mostrando {sortedProducts.length} producto{sortedProducts.length === 1 ? '' : 's'} disponible{sortedProducts.length === 1 ? '' : 's'}
+            </Typography>
+          </Box>
+        )}
+
+        {/* ELEGANT ANIMATED CATEGORY SELECTOR TABS */}
+        <Box
+          sx={{
+            mb: 3,
+            overflowX: 'auto',
+            py: 1,
+            display: 'flex',
+            gap: 1,
+            scrollbarWidth: 'none',
+            '&::-webkit-scrollbar': { display: 'none' },
+          }}
+        >
+          {categoryTabs.map((tab) => {
+            const isActive = activeCategoryTab === tab.key;
+            return (
+              <Box
+                key={tab.key}
+                onClick={() => handleCategoryTabChange(tab.key)}
+                sx={{
+                  position: 'relative',
+                  px: 2.25,
+                  py: 0.85,
+                  borderRadius: 2,
+                  cursor: 'pointer',
+                  fontSize: '0.8125rem',
+                  fontWeight: isActive ? 700 : 500,
+                  color: isActive ? '#000000' : '#71717a',
+                  whiteSpace: 'nowrap',
+                  transition: 'color 0.2s ease',
+                  userSelect: 'none',
+                  bgcolor: isActive ? '#ffffff' : 'transparent',
+                  border: isActive ? '1px solid #D4AF37' : '1px solid #e4e4e7',
+                  boxShadow: isActive ? '0 2px 10px rgba(212,175,55,0.15)' : 'none',
+                }}
+              >
+                {tab.label}
+                {isActive && (
+                  <motion.div
+                    layoutId="activeCategoryPill"
+                    style={{
+                      position: 'absolute',
+                      bottom: -1,
+                      left: 10,
+                      right: 10,
+                      height: 2,
+                      backgroundColor: '#D4AF37',
+                      borderRadius: 1,
+                    }}
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </Box>
+            );
+          })}
         </Box>
 
         {/* MOBILE FILTER TOGGLE */}
@@ -253,12 +389,12 @@ export function UnifiedListingPage({ mode, slug }: UnifiedListingPageProps) {
             startIcon={<Filter size={16} />}
             sx={{ borderRadius: 0, borderColor: '#e4e4e7', color: '#000000', py: 1, fontWeight: 700 }}
           >
-            Filtrar productos
+            Filtrar productos ({sortedProducts.length})
           </Button>
         </Box>
 
         {/* 4. CONTENT (TWO COLUMNS: FILTER SIDEBAR & PRODUCT LIST) */}
-        <Grid container spacing={4}>
+        <Grid container spacing={{ xs: 2, md: 4 }}>
           {/* LEFT COLUMN: DYNAMIC FILTERS (DESKTOP) */}
           <Grid size={{ xs: 12, md: 3 }} sx={{ display: { xs: 'none', md: 'block' } }}>
             <DynamicFilterSidebar
@@ -277,7 +413,7 @@ export function UnifiedListingPage({ mode, slug }: UnifiedListingPageProps) {
               spacing={2}
               justifyContent="space-between"
               alignItems="center"
-              sx={{ mb: 4, bgcolor: '#ffffff', p: 2, border: '1px solid #e4e4e7' }}
+              sx={{ mb: 3, bgcolor: '#ffffff', p: 2, border: '1px solid #e4e4e7' }}
             >
               <TextField
                 placeholder={`Buscar en ${meta.title}...`}
@@ -304,7 +440,7 @@ export function UnifiedListingPage({ mode, slug }: UnifiedListingPageProps) {
                   size="small"
                   value={sort}
                   onChange={(e) => setSort(e.target.value as any)}
-                  sx={{ minWidth: 160 }}
+                  sx={{ minWidth: 160, flexGrow: { xs: 1, sm: 0 } }}
                   InputProps={{ sx: { borderRadius: 0, fontSize: '0.85rem' } }}
                 >
                   <MenuItem value="featured">Destacados</MenuItem>
@@ -315,40 +451,84 @@ export function UnifiedListingPage({ mode, slug }: UnifiedListingPageProps) {
               </Stack>
             </Stack>
 
-            {/* PRODUCT GRID */}
-            {sortedProducts.length === 0 ? (
-              <Box
-                sx={{
-                  py: 10,
-                  px: 3,
-                  textAlign: 'center',
-                  bgcolor: '#ffffff',
-                  border: '1px solid #e4e4e7',
-                }}
+            {/* PRODUCT GRID WITH SMOOTH TRANSITION */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${activeCategoryTab}-${search}-${sort}-${JSON.stringify(selectedFilters)}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.3 }}
               >
-                <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}>
-                  No se encontraron productos
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                  Intenta modificar tu búsqueda o limpiar los filtros activos.
-                </Typography>
-                <Button
-                  variant="contained"
-                  onClick={handleClearFilters}
-                  sx={{ bgcolor: '#000000', color: '#ffffff', borderRadius: 0, fontWeight: 700 }}
-                >
-                  Limpiar filtros
-                </Button>
-              </Box>
-            ) : (
-              <Grid container spacing={3}>
-                {sortedProducts.map((product) => (
-                  <Grid key={product.id} size={{ xs: 12, sm: 6, lg: 4 }}>
-                    <ProductCard product={product} />
-                  </Grid>
-                ))}
-              </Grid>
-            )}
+                {sortedProducts.length === 0 ? (
+                  <Box
+                    sx={{
+                      py: 10,
+                      px: 3,
+                      textAlign: 'center',
+                      bgcolor: '#ffffff',
+                      border: '1px solid #e4e4e7',
+                    }}
+                  >
+                    <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}>
+                      No se encontraron productos
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                      Intenta modificar tu búsqueda o limpiar los filtros activos.
+                    </Typography>
+                    <Button
+                      variant="contained"
+                      onClick={handleClearFilters}
+                      sx={{ bgcolor: '#000000', color: '#ffffff', borderRadius: 0, fontWeight: 700 }}
+                    >
+                      Limpiar filtros
+                    </Button>
+                  </Box>
+                ) : (
+                  <>
+                    <Grid container spacing={{ xs: 1.5, sm: 2, md: 3 }}>
+                      {displayedProducts.map((product) => (
+                        <Grid key={product.id} size={{ xs: 6, sm: 6, lg: 4 }}>
+                          <motion.div
+                            whileTap={{ scale: 0.98 }}
+                            transition={{ duration: 0.15 }}
+                          >
+                            <ProductCard product={product} />
+                          </motion.div>
+                        </Grid>
+                      ))}
+                    </Grid>
+
+                    {/* LOAD MORE BUTTON FOR MOBILE / PAGINATION */}
+                    {sortedProducts.length > visibleCount && (
+                      <Box sx={{ textAlign: 'center', mt: 4 }}>
+                        <Button
+                          variant="outlined"
+                          onClick={() => setVisibleCount((prev) => prev + (isMobile ? 6 : 12))}
+                          endIcon={<ChevronDown size={16} />}
+                          sx={{
+                            borderColor: '#e4e4e7',
+                            color: '#000000',
+                            px: 4,
+                            py: 1.25,
+                            borderRadius: 0,
+                            fontWeight: 700,
+                            fontSize: '0.8125rem',
+                            letterSpacing: '0.05em',
+                            '&:hover': {
+                              borderColor: '#000000',
+                              bgcolor: '#fafafa',
+                            },
+                          }}
+                        >
+                          Cargar más productos ({sortedProducts.length - visibleCount} restantes)
+                        </Button>
+                      </Box>
+                    )}
+                  </>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </Grid>
         </Grid>
       </Container>

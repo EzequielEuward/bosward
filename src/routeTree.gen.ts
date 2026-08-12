@@ -16,18 +16,21 @@ import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as DashboardRouteImport } from './routes/_dashboard'
 import { Route as BrandSlugRouteImport } from './routes/$brandSlug'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductoSlugRouteImport } from './routes/producto.$slug'
 import { Route as ProductoProductIdRouteImport } from './routes/producto.$productId'
+import { Route as OrdenOrderNumberRouteImport } from './routes/orden.$orderNumber'
 import { Route as MarcaSlugRouteImport } from './routes/marca.$slug'
 import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
 import { Route as CatalogoSplatRouteImport } from './routes/catalogo.$'
 import { Route as DashboardDashboardIndexRouteImport } from './routes/_dashboard/dashboard/index'
 import { Route as DashboardDashboardUsersRouteImport } from './routes/_dashboard/dashboard/users'
 import { Route as DashboardDashboardStockRouteImport } from './routes/_dashboard/dashboard/stock'
+import { Route as DashboardDashboardShippingRouteImport } from './routes/_dashboard/dashboard/shipping'
 import { Route as DashboardDashboardProductosRouteImport } from './routes/_dashboard/dashboard/productos'
 import { Route as DashboardDashboardPerfilRouteImport } from './routes/_dashboard/dashboard/perfil'
 import { Route as DashboardDashboardOrdersRouteImport } from './routes/_dashboard/dashboard/orders'
@@ -74,6 +77,11 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CatalogoRoute = CatalogoRouteImport.update({
   id: '/catalogo',
   path: '/catalogo',
@@ -101,6 +109,11 @@ const ProductoSlugRoute = ProductoSlugRouteImport.update({
 const ProductoProductIdRoute = ProductoProductIdRouteImport.update({
   id: '/producto/$productId',
   path: '/producto/$productId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdenOrderNumberRoute = OrdenOrderNumberRouteImport.update({
+  id: '/orden/$orderNumber',
+  path: '/orden/$orderNumber',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarcaSlugRoute = MarcaSlugRouteImport.update({
@@ -133,6 +146,12 @@ const DashboardDashboardStockRoute = DashboardDashboardStockRouteImport.update({
   path: '/dashboard/stock',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardDashboardShippingRoute =
+  DashboardDashboardShippingRouteImport.update({
+    id: '/dashboard/shipping',
+    path: '/dashboard/shipping',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 const DashboardDashboardProductosRoute =
   DashboardDashboardProductosRouteImport.update({
     id: '/dashboard/productos',
@@ -198,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$brandSlug': typeof BrandSlugRoute
   '/catalogo': typeof CatalogoRouteWithChildren
+  '/checkout': typeof CheckoutRoute
   '/faq': typeof FaqRoute
   '/login': typeof LoginRoute
   '/privacidad': typeof PrivacidadRoute
@@ -208,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/catalogo/$': typeof CatalogoSplatRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/marca/$slug': typeof MarcaSlugRoute
+  '/orden/$orderNumber': typeof OrdenOrderNumberRoute
   '/producto/$productId': typeof ProductoProductIdRoute
   '/producto/$slug': typeof ProductoSlugRoute
   '/dashboard/announcement': typeof DashboardDashboardAnnouncementRoute
@@ -220,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/orders': typeof DashboardDashboardOrdersRoute
   '/dashboard/perfil': typeof DashboardDashboardPerfilRoute
   '/dashboard/productos': typeof DashboardDashboardProductosRoute
+  '/dashboard/shipping': typeof DashboardDashboardShippingRoute
   '/dashboard/stock': typeof DashboardDashboardStockRoute
   '/dashboard/users': typeof DashboardDashboardUsersRoute
   '/dashboard/': typeof DashboardDashboardIndexRoute
@@ -228,6 +250,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$brandSlug': typeof BrandSlugRoute
   '/catalogo': typeof CatalogoRouteWithChildren
+  '/checkout': typeof CheckoutRoute
   '/faq': typeof FaqRoute
   '/login': typeof LoginRoute
   '/privacidad': typeof PrivacidadRoute
@@ -238,6 +261,7 @@ export interface FileRoutesByTo {
   '/catalogo/$': typeof CatalogoSplatRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/marca/$slug': typeof MarcaSlugRoute
+  '/orden/$orderNumber': typeof OrdenOrderNumberRoute
   '/producto/$productId': typeof ProductoProductIdRoute
   '/producto/$slug': typeof ProductoSlugRoute
   '/dashboard/announcement': typeof DashboardDashboardAnnouncementRoute
@@ -250,6 +274,7 @@ export interface FileRoutesByTo {
   '/dashboard/orders': typeof DashboardDashboardOrdersRoute
   '/dashboard/perfil': typeof DashboardDashboardPerfilRoute
   '/dashboard/productos': typeof DashboardDashboardProductosRoute
+  '/dashboard/shipping': typeof DashboardDashboardShippingRoute
   '/dashboard/stock': typeof DashboardDashboardStockRoute
   '/dashboard/users': typeof DashboardDashboardUsersRoute
   '/dashboard': typeof DashboardDashboardIndexRoute
@@ -260,6 +285,7 @@ export interface FileRoutesById {
   '/$brandSlug': typeof BrandSlugRoute
   '/_dashboard': typeof DashboardRouteWithChildren
   '/catalogo': typeof CatalogoRouteWithChildren
+  '/checkout': typeof CheckoutRoute
   '/faq': typeof FaqRoute
   '/login': typeof LoginRoute
   '/privacidad': typeof PrivacidadRoute
@@ -270,6 +296,7 @@ export interface FileRoutesById {
   '/catalogo/$': typeof CatalogoSplatRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/marca/$slug': typeof MarcaSlugRoute
+  '/orden/$orderNumber': typeof OrdenOrderNumberRoute
   '/producto/$productId': typeof ProductoProductIdRoute
   '/producto/$slug': typeof ProductoSlugRoute
   '/_dashboard/dashboard/announcement': typeof DashboardDashboardAnnouncementRoute
@@ -282,6 +309,7 @@ export interface FileRoutesById {
   '/_dashboard/dashboard/orders': typeof DashboardDashboardOrdersRoute
   '/_dashboard/dashboard/perfil': typeof DashboardDashboardPerfilRoute
   '/_dashboard/dashboard/productos': typeof DashboardDashboardProductosRoute
+  '/_dashboard/dashboard/shipping': typeof DashboardDashboardShippingRoute
   '/_dashboard/dashboard/stock': typeof DashboardDashboardStockRoute
   '/_dashboard/dashboard/users': typeof DashboardDashboardUsersRoute
   '/_dashboard/dashboard/': typeof DashboardDashboardIndexRoute
@@ -292,6 +320,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$brandSlug'
     | '/catalogo'
+    | '/checkout'
     | '/faq'
     | '/login'
     | '/privacidad'
@@ -302,6 +331,7 @@ export interface FileRouteTypes {
     | '/catalogo/$'
     | '/categoria/$slug'
     | '/marca/$slug'
+    | '/orden/$orderNumber'
     | '/producto/$productId'
     | '/producto/$slug'
     | '/dashboard/announcement'
@@ -314,6 +344,7 @@ export interface FileRouteTypes {
     | '/dashboard/orders'
     | '/dashboard/perfil'
     | '/dashboard/productos'
+    | '/dashboard/shipping'
     | '/dashboard/stock'
     | '/dashboard/users'
     | '/dashboard/'
@@ -322,6 +353,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$brandSlug'
     | '/catalogo'
+    | '/checkout'
     | '/faq'
     | '/login'
     | '/privacidad'
@@ -332,6 +364,7 @@ export interface FileRouteTypes {
     | '/catalogo/$'
     | '/categoria/$slug'
     | '/marca/$slug'
+    | '/orden/$orderNumber'
     | '/producto/$productId'
     | '/producto/$slug'
     | '/dashboard/announcement'
@@ -344,6 +377,7 @@ export interface FileRouteTypes {
     | '/dashboard/orders'
     | '/dashboard/perfil'
     | '/dashboard/productos'
+    | '/dashboard/shipping'
     | '/dashboard/stock'
     | '/dashboard/users'
     | '/dashboard'
@@ -353,6 +387,7 @@ export interface FileRouteTypes {
     | '/$brandSlug'
     | '/_dashboard'
     | '/catalogo'
+    | '/checkout'
     | '/faq'
     | '/login'
     | '/privacidad'
@@ -363,6 +398,7 @@ export interface FileRouteTypes {
     | '/catalogo/$'
     | '/categoria/$slug'
     | '/marca/$slug'
+    | '/orden/$orderNumber'
     | '/producto/$productId'
     | '/producto/$slug'
     | '/_dashboard/dashboard/announcement'
@@ -375,6 +411,7 @@ export interface FileRouteTypes {
     | '/_dashboard/dashboard/orders'
     | '/_dashboard/dashboard/perfil'
     | '/_dashboard/dashboard/productos'
+    | '/_dashboard/dashboard/shipping'
     | '/_dashboard/dashboard/stock'
     | '/_dashboard/dashboard/users'
     | '/_dashboard/dashboard/'
@@ -385,6 +422,7 @@ export interface RootRouteChildren {
   BrandSlugRoute: typeof BrandSlugRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   CatalogoRoute: typeof CatalogoRouteWithChildren
+  CheckoutRoute: typeof CheckoutRoute
   FaqRoute: typeof FaqRoute
   LoginRoute: typeof LoginRoute
   PrivacidadRoute: typeof PrivacidadRoute
@@ -394,6 +432,7 @@ export interface RootRouteChildren {
   WishlistRoute: typeof WishlistRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
   MarcaSlugRoute: typeof MarcaSlugRoute
+  OrdenOrderNumberRoute: typeof OrdenOrderNumberRoute
   ProductoProductIdRoute: typeof ProductoProductIdRoute
   ProductoSlugRoute: typeof ProductoSlugRoute
 }
@@ -449,6 +488,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/catalogo': {
       id: '/catalogo'
       path: '/catalogo'
@@ -491,6 +537,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductoProductIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/orden/$orderNumber': {
+      id: '/orden/$orderNumber'
+      path: '/orden/$orderNumber'
+      fullPath: '/orden/$orderNumber'
+      preLoaderRoute: typeof OrdenOrderNumberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/marca/$slug': {
       id: '/marca/$slug'
       path: '/marca/$slug'
@@ -531,6 +584,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard/stock'
       fullPath: '/dashboard/stock'
       preLoaderRoute: typeof DashboardDashboardStockRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/dashboard/shipping': {
+      id: '/_dashboard/dashboard/shipping'
+      path: '/dashboard/shipping'
+      fullPath: '/dashboard/shipping'
+      preLoaderRoute: typeof DashboardDashboardShippingRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/_dashboard/dashboard/productos': {
@@ -617,6 +677,7 @@ interface DashboardRouteChildren {
   DashboardDashboardOrdersRoute: typeof DashboardDashboardOrdersRoute
   DashboardDashboardPerfilRoute: typeof DashboardDashboardPerfilRoute
   DashboardDashboardProductosRoute: typeof DashboardDashboardProductosRoute
+  DashboardDashboardShippingRoute: typeof DashboardDashboardShippingRoute
   DashboardDashboardStockRoute: typeof DashboardDashboardStockRoute
   DashboardDashboardUsersRoute: typeof DashboardDashboardUsersRoute
   DashboardDashboardIndexRoute: typeof DashboardDashboardIndexRoute
@@ -633,6 +694,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardDashboardOrdersRoute: DashboardDashboardOrdersRoute,
   DashboardDashboardPerfilRoute: DashboardDashboardPerfilRoute,
   DashboardDashboardProductosRoute: DashboardDashboardProductosRoute,
+  DashboardDashboardShippingRoute: DashboardDashboardShippingRoute,
   DashboardDashboardStockRoute: DashboardDashboardStockRoute,
   DashboardDashboardUsersRoute: DashboardDashboardUsersRoute,
   DashboardDashboardIndexRoute: DashboardDashboardIndexRoute,
@@ -659,6 +721,7 @@ const rootRouteChildren: RootRouteChildren = {
   BrandSlugRoute: BrandSlugRoute,
   DashboardRoute: DashboardRouteWithChildren,
   CatalogoRoute: CatalogoRouteWithChildren,
+  CheckoutRoute: CheckoutRoute,
   FaqRoute: FaqRoute,
   LoginRoute: LoginRoute,
   PrivacidadRoute: PrivacidadRoute,
@@ -668,6 +731,7 @@ const rootRouteChildren: RootRouteChildren = {
   WishlistRoute: WishlistRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
   MarcaSlugRoute: MarcaSlugRoute,
+  OrdenOrderNumberRoute: OrdenOrderNumberRoute,
   ProductoProductIdRoute: ProductoProductIdRoute,
   ProductoSlugRoute: ProductoSlugRoute,
 }

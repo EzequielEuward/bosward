@@ -27,7 +27,12 @@ export async function loginApi(data: LoginRequest, remember = true): Promise<Use
 }
 
 export async function loginWithGoogleApi(): Promise<User> {
-    await signInWithPopup(auth, new GoogleAuthProvider())
+    try {
+        await signInWithPopup(auth, new GoogleAuthProvider())
+    } catch (err) {
+        console.error('[Firebase Auth] Error signing in with Google:', err)
+        throw err
+    }
     return getMeApi()
 }
 
